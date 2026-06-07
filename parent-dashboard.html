@@ -7,127 +7,167 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f5f3ff;--card:#fff;--purple:#7c3aed;--purple-lt:#ede9fe;--purple-dk:#4c1d95;--pink:#ec4899;--pink-lt:#fce7f3;--yellow:#f59e0b;--yellow-lt:#fef3c7;--teal:#0891b2;--teal-lt:#e0f2fe;--green:#059669;--green-lt:#d1fae5;--orange:#ea580c;--orange-lt:#ffedd5;--border:#e5e7eb;--text:#111827;--muted:#6b7280;--r:14px;--shadow:0 2px 12px rgba(0,0,0,.07)}
+:root {
+  --bg:#f5f3ff; --card:#fff; --purple:#7c3aed; --purple-lt:#ede9fe; --purple-dk:#4c1d95;
+  --pink:#ec4899; --pink-lt:#fce7f3; --yellow:#f59e0b; --yellow-lt:#fef3c7;
+  --teal:#0891b2; --teal-lt:#e0f2fe; --green:#059669; --green-lt:#d1fae5;
+  --orange:#ea580c; --border:#e5e7eb; --text:#111827; --muted:#6b7280;
+  --r:14px; --shadow:0 2px 12px rgba(0,0,0,.07);
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.hdr{background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.hdr-logo{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;letter-spacing:1px}
-.hdr-sub{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
-.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.icon-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 14px;border-radius:10px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:5px}
-.icon-btn:hover{background:rgba(255,255,255,.25)}
-/* PROFILE SWITCHER IN HEADER */
-.profile-switcher{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.profile-pill{padding:6px 14px;border-radius:20px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
-.profile-pill:hover{background:rgba(255,255,255,.2)}
-.profile-pill.active{background:rgba(255,255,255,.9);color:#4c1d95;border-color:rgba(255,255,255,.9)}
-.rt-badge{display:inline-flex;align-items:center;gap:4px;background:var(--green-lt);color:var(--green);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
-.rt-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:#fff;padding:18px 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hdr-logo{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;letter-spacing:1px}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.refresh-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;
+  padding:8px 16px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:6px}
+.refresh-btn:hover{background:rgba(255,255,255,.25)}
+.last-seen{font-size:12px;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:6px}
+
 /* NAV */
 .nav{background:#fff;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
-.nav-tab{padding:13px 18px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;flex-shrink:0}
+.nav-tab{padding:14px 20px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;
+  border-bottom:3px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;flex-shrink:0}
 .nav-tab:hover{color:var(--purple)}.nav-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+
 /* MAIN */
-.main{max-width:960px;margin:0 auto;padding:20px 16px}
+.main{max-width:960px;margin:0 auto;padding:24px 16px}
 .section{display:none}.section.active{display:block}
+
 /* STAT CARDS */
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
-.stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);border-left:4px solid var(--purple)}
-.stat-card.g{border-left-color:var(--green)}.stat-card.p{border-left-color:var(--pink)}.stat-card.y{border-left-color:var(--yellow)}.stat-card.t{border-left-color:var(--teal)}
-.stat-num{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:700;color:var(--purple)}
-.stat-card.g .stat-num{color:var(--green)}.stat-card.p .stat-num{color:var(--pink)}.stat-card.y .stat-num{color:var(--yellow)}.stat-card.t .stat-num{color:var(--teal)}
-.stat-label{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
-.stat-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);border-left:4px solid var(--purple)}
+.stat-card.g{border-left-color:var(--green)}.stat-card.p{border-left-color:var(--pink)}
+.stat-card.y{border-left-color:var(--yellow)}.stat-card.t{border-left-color:var(--teal)}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:700;color:var(--purple);margin-bottom:2px}
+.stat-card.g .stat-num{color:var(--green)}.stat-card.p .stat-num{color:var(--pink)}
+.stat-card.y .stat-num{color:var(--yellow)}.stat-card.t .stat-num{color:var(--teal)}
+.stat-label{font-size:12px;color:var(--muted);font-weight:700}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
 /* SECTION HEADING */
-.sh{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sh{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--purple);
+  letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .sh::after{content:'';flex:1;height:1px;background:var(--border)}
+
 /* PROGRESS BAR */
-.pb-wrap{background:var(--border);border-radius:20px;height:10px;overflow:hidden;flex:1}
-.pb{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .6s}
+.prog-bar-wrap{background:var(--border);border-radius:20px;height:10px;overflow:hidden;flex:1}
+.prog-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .6s}
+
 /* WEEK TABLE */
-.week-table{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
-.week-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);gap:10px}
+.week-table{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
+.week-row{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);gap:12px}
 .week-row:last-child{border-bottom:none}
-.w-emoji{font-size:20px;flex-shrink:0;width:28px;text-align:center}
+.w-emoji{font-size:22px;flex-shrink:0;width:32px;text-align:center}
 .w-info{flex:1;min-width:0}
-.w-name{font-size:14px;font-weight:700}.w-dates{font-size:11px;color:var(--muted)}
-.w-bar{width:110px;flex-shrink:0;display:flex;align-items:center;gap:8px}
-.w-pct{font-size:12px;font-weight:700;color:var(--muted);width:32px;text-align:right}
-.w-status{flex-shrink:0;font-size:16px;width:24px;text-align:center}
+.w-name{font-size:14px;font-weight:700}
+.w-dates{font-size:11px;color:var(--muted)}
+.w-bar-wrap{width:120px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+.w-pct{font-size:12px;font-weight:700;color:var(--muted);width:34px;text-align:right}
+.w-status{flex-shrink:0;font-size:18px;width:26px;text-align:center}
+
 /* FEED */
-.feed{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
-.feed-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.feed{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
+.feed-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
 .feed-item:last-child{border-bottom:none}
-.feed-dot{width:9px;height:9px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.feed-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
 .feed-body{flex:1}
 .feed-title{font-size:13px;font-weight:700}
-.feed-time{font-size:11px;color:var(--muted);margin-top:1px}
+.feed-time{font-size:11px;color:var(--muted);margin-top:2px}
 .type-pill{flex-shrink:0;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700}
-.tp-photo{background:var(--pink-lt);color:var(--pink)}.tp-quiz{background:var(--purple-lt);color:var(--purple-dk)}.tp-checkin{background:var(--green-lt);color:var(--green)}.tp-gym{background:var(--orange-lt);color:var(--orange)}
+.tp-photo{background:var(--pink-lt);color:var(--pink)}.tp-quiz{background:var(--purple-lt);color:var(--purple-dk)}
+.tp-checkin{background:var(--green-lt);color:var(--green)}.tp-gym{background:var(--pink-lt);color:var(--pink)}
+
 /* PHOTO GALLERY */
-.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-bottom:20px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
 .photo-card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .photo-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .photo-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .photo-card-info{padding:8px 10px}
-.photo-act{font-size:12px;font-weight:700}.photo-date{font-size:10px;color:var(--muted)}
+.photo-act{font-size:12px;font-weight:700;color:var(--text)}
+.photo-date{font-size:10px;color:var(--muted)}
+
 /* LIGHTBOX */
-.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;align-items:center;justify-content:center;padding:20px;flex-direction:column}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;
+  align-items:center;justify-content:center;padding:20px;flex-direction:column}
 .lightbox.open{display:flex}
 .lightbox img{max-width:100%;max-height:70vh;border-radius:12px}
-.lb-info{color:#fff;text-align:center;margin-top:12px}
-.lb-title{font-size:15px;font-weight:700}.lb-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px}
-.lb-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;width:38px;height:38px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lb-info{color:#fff;text-align:center;margin-top:14px}
+.lb-title{font-size:16px;font-weight:700}.lb-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+.lb-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;
+  color:#fff;font-size:20px;width:40px;height:40px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+
 /* BADGES */
-.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-bottom:20px}
-.badge-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);text-align:center;border:2px solid var(--border)}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.badge-card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);
+  text-align:center;border:2px solid var(--border)}
 .badge-card.earned{border-color:var(--yellow);background:var(--yellow-lt)}
-.b-icon{font-size:32px;margin-bottom:6px}.badge-card.locked .b-icon{filter:grayscale(1) opacity(.4)}
+.b-icon{font-size:34px;margin-bottom:8px}.badge-card.locked .b-icon{filter:grayscale(1) opacity(.4)}
 .b-name{font-size:12px;font-weight:700}.badge-card.locked .b-name{color:var(--muted)}
 .b-req{font-size:11px;color:var(--muted);margin-top:3px}
 .badge-card.earned .b-req{color:var(--orange);font-weight:700}
+
 /* WORD TRACKER */
-.word-chip{display:inline-block;padding:4px 9px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;margin:3px;transition:all .2s;user-select:none}
+.word-chip{display:inline-block;padding:4px 10px;border-radius:8px;border:1.5px solid var(--border);
+  font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;margin:3px;
+  transition:all .2s;user-select:none}
 .word-chip.mastered{background:var(--green-lt);color:var(--green);border-color:var(--green)}
+
 /* NOTES */
 .note{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;border-left:4px solid var(--purple)}
 .note-title{font-size:14px;font-weight:700;margin-bottom:6px}
 .note-body{font-size:13px;color:var(--muted);line-height:1.7}
 .note-body strong{color:var(--text)}
+
 /* SPINNER */
-.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;margin:30px auto}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--purple);
+  border-radius:50%;animation:spin .8s linear infinite;margin:30px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
+
 /* EMPTY */
-.empty{text-align:center;padding:36px 20px;color:var(--muted)}
-.empty-icon{font-size:44px;margin-bottom:10px}
-.empty-title{font-size:15px;font-weight:700;margin-bottom:5px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-title{font-size:16px;font-weight:700;margin-bottom:6px}
 .empty-sub{font-size:13px;max-width:280px;margin:0 auto}
-/* OVERVIEW PROG */
-.ov-prog{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow)}
-.ov-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+
+/* REAL-TIME BADGE */
+.rt-badge{display:inline-flex;align-items:center;gap:5px;background:var(--green-lt);
+  color:var(--green);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700;margin-left:12px}
+.rt-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* OVERVIEW PROGRESS BAR */
+.ov-prog{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:20px;box-shadow:var(--shadow)}
+.ov-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .ov-label{font-size:13px;font-weight:700;color:var(--muted)}
 .ov-val{font-size:14px;font-weight:800;color:var(--purple)}
-/* COMPARE */
-.compare-card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
-.compare-name{font-size:15px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
 
-<!-- ═══════════════ SUPABASE CONFIG ═══════════════ -->
+<!-- ═══════════════════════════════════════════
+     SUPABASE CONFIG — replace with your values!
+════════════════════════════════════════════════ -->
 <script>
 const SUPABASE_URL = 'https://dmgdvlsualuntuhzylhv.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRtZ2R2bHN1YWx1bnR1aHp5bGh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NjYzODksImV4cCI6MjA5NjM0MjM4OX0.K9QOKsU48MJbsk9rx1BpTj4BUsJ8cBrYRcmZegmyV-U';
 </script>
-<!-- ════════════════════════════════════════════════ -->
+<!-- ══════════════════════════════════════════ -->
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">✕</button>
   <img id="lbImg" src="" alt="Student work">
-  <div class="lb-info"><div class="lb-title" id="lbTitle"></div><div class="lb-sub" id="lbSub"></div></div>
+  <div class="lb-info">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-sub" id="lbSub"></div>
+  </div>
 </div>
 
 <!-- HEADER -->
@@ -136,10 +176,10 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     <div class="hdr-logo">🚀 STELLAR SUMMER ACADEMY</div>
     <div class="hdr-sub">Parent Dashboard · Mission Control</div>
   </div>
-  <div class="hdr-right">
-    <div class="profile-switcher" id="profileSwitcher"></div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="last-seen" id="lastSeenBadge"></span>
     <span class="rt-badge"><span class="rt-dot"></span>Live</span>
-    <button class="icon-btn" onclick="loadAll()">⟳ Refresh</button>
+    <button class="refresh-btn" onclick="loadAll()">⟳ Refresh</button>
   </div>
 </div>
 
@@ -149,7 +189,6 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   <div class="nav-tab" onclick="showTab('progress',this)">📅 Progress</div>
   <div class="nav-tab" onclick="showTab('photos',this)">📸 Photos</div>
   <div class="nav-tab" onclick="showTab('badges',this)">🏆 Badges</div>
-  <div class="nav-tab" onclick="showTab('compare',this)">👧👧 Compare</div>
   <div class="nav-tab" onclick="showTab('skills',this)">💡 Tips</div>
 </div>
 
@@ -158,335 +197,317 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   <div class="section" id="tab-progress"><div class="spinner"></div></div>
   <div class="section" id="tab-photos"><div class="spinner"></div></div>
   <div class="section" id="tab-badges"><div class="spinner"></div></div>
-  <div class="section" id="tab-compare"><div class="spinner"></div></div>
   <div class="section" id="tab-skills"></div>
 </div>
 
 <script>
-const {createClient}=supabase;
-const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const WEEKS_META=[
-  {id:'w1',emoji:'🚀',name:'Launch Week',dates:'June 8–12',prefix:'a',total:18},
+const WEEKS_META = [
+  {id:'w1',emoji:'🚀',name:'Launch Week',dates:'June 8–12',prefix:'a',total:19},
   {id:'w2',emoji:'☿️',name:'Mercury Mission',dates:'June 15–19',prefix:'b',total:18},
   {id:'w3',emoji:'🔴',name:'Venus Voyage',dates:'June 22–26',prefix:'c',total:17},
-  {id:'w4',emoji:'🌍',name:'Earth Orbit',dates:'June 29–Jul 2',prefix:'d',total:11},
+  {id:'w4',emoji:'🌍',name:'Earth Orbit',dates:'June 29 – Jul 2',prefix:'d',total:11},
   {id:'w5',emoji:'🪐',name:'Jupiter Jump',dates:'July 6–11',prefix:'e',total:17},
   {id:'w6',emoji:'💫',name:'Saturn Rings',dates:'July 13–18',prefix:'f',total:18},
   {id:'w7',emoji:'🌀',name:'Uranus Flyby',dates:'July 20–25',prefix:'g',total:16},
   {id:'w8',emoji:'👩‍🚀',name:'Final Countdown',dates:'Aug 3–12',prefix:'h',total:27},
 ];
-const TOTAL=WEEKS_META.reduce((s,w)=>s+w.total,0);
-const BADGES_META=[
-  {id:'b_launch',emoji:'🚀',name:'Launchpad Badge',req:'15 stars'},
-  {id:'b_mercury',emoji:'☿️',name:'Mercury Explorer',req:'50 stars'},
-  {id:'b_nebula',emoji:'🔴',name:'Nebula Badge',req:'100 stars'},
-  {id:'b_jupiter',emoji:'🪐',name:'Jupiter Giant',req:'175 stars'},
-  {id:'b_saturn',emoji:'💫',name:'Saturn Ring Badge',req:'250 stars'},
-  {id:'b_uranus',emoji:'🌀',name:'Uranus Badge',req:'325 stars'},
-  {id:'b_cartwheel',emoji:'🤸',name:'Stellar Cartwheel',req:'400 stars'},
+const TOTAL_POSSIBLE = WEEKS_META.reduce((s,w) => s+w.total, 0);
+const BADGES_META = [
+  {id:'b_launch',emoji:'🚀',name:'Launchpad Badge',req:'15 stars earned'},
+  {id:'b_mercury',emoji:'☿️',name:'Mercury Explorer',req:'50 stars earned'},
+  {id:'b_nebula',emoji:'🔴',name:'Nebula Badge',req:'100 stars earned'},
+  {id:'b_jupiter',emoji:'🪐',name:'Jupiter Giant',req:'175 stars earned'},
+  {id:'b_saturn',emoji:'💫',name:'Saturn Ring Badge',req:'250 stars earned'},
+  {id:'b_uranus',emoji:'🌀',name:'Uranus Badge',req:'325 stars earned'},
+  {id:'b_cartwheel',emoji:'🤸',name:'Stellar Cartwheel',req:'400 stars earned'},
   {id:'b_astronaut',emoji:'👩‍🚀',name:'ASTRONAUT BADGE',req:'500 stars — all done!'},
 ];
-const AVATAR_COLORS=['#7c3aed','#ec4899','#06b6d4','#10b981','#f97316'];
 
-let ALL_PROFILES=[];
-let CURRENT_ID=null;
-let PHOTOS=[];
+let STATE = null;
+let PHOTOS = [];
 
-function fmtTime(ts){
-  if(!ts) return 'Never';
-  const d=Date.now()-ts,m=~~(d/60000),h=~~(d/3600000),dy=~~(d/86400000);
-  if(m<2) return 'Just now'; if(m<60) return m+'m ago';
-  if(h<24) return h+'h ago'; if(dy===1) return 'Yesterday'; return dy+'d ago';
+function fmtTime(ts) {
+  if (!ts) return 'Never';
+  const d = Date.now() - ts, m = ~~(d/60000), h = ~~(d/3600000), dy = ~~(d/86400000);
+  if (m<2) return 'Just now'; if (m<60) return m+'m ago';
+  if (h<24) return h+'h ago'; if (dy===1) return 'Yesterday';
+  return dy+'d ago';
 }
-function fmtDate(ts){
-  if(!ts) return '';
+function fmtDate(ts) {
+  if (!ts) return '';
   return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 }
-function currentProfile(){ return ALL_PROFILES.find(p=>p.id===CURRENT_ID)||null; }
 
-// ── LOAD ──
-async function loadAll(){
+// ── LOAD ──────────────────────────────────────
+async function loadAll() {
   try {
-    const {data}=await sb.from('progress').select('*');
-    ALL_PROFILES=data||[];
-  } catch(e){ ALL_PROFILES=[]; }
+    const { data: prog } = await sb.from('progress').select('*').eq('id','main').single();
+    STATE = prog || null;
+  } catch(e) { STATE = null; }
   try {
-    const {data}=await sb.from('photos').select('*').order('created_at',{ascending:false});
-    PHOTOS=data||[];
-  } catch(e){ PHOTOS=[]; }
+    const { data: photos } = await sb.from('photos').select('*').order('created_at',{ascending:false});
+    PHOTOS = photos || [];
+  } catch(e) { PHOTOS = []; }
 
-  if(ALL_PROFILES.length===0){ renderNoData(); return; }
-  if(!CURRENT_ID||!ALL_PROFILES.find(p=>p.id===CURRENT_ID)) CURRENT_ID=ALL_PROFILES[0].id;
+  if (!STATE || !STATE.student_name) { renderNoData(); return; }
 
-  renderProfileSwitcher();
-  renderAll();
-}
+  // Update last-seen badge
+  const ts = STATE.updated_at ? new Date(STATE.updated_at).getTime() : 0;
+  document.getElementById('lastSeenBadge').textContent = '👩‍🚀 ' + STATE.student_name + ' · last active ' + fmtTime(ts);
 
-function renderProfileSwitcher(){
-  document.getElementById('profileSwitcher').innerHTML=ALL_PROFILES.map((p,i)=>`
-    <button class="profile-pill ${p.id===CURRENT_ID?'active':''}"
-      onclick="switchProfile('${p.id}')"
-      style="${p.id===CURRENT_ID?'':'border-color:'+AVATAR_COLORS[i%AVATAR_COLORS.length]+';color:#fff'}">
-      ${p.student_name} ${p.id===CURRENT_ID?'✓':''}
-    </button>`).join('');
-}
-
-function switchProfile(id){ CURRENT_ID=id; renderProfileSwitcher(); renderAll(); }
-
-function renderAll(){
   renderOverview();
   renderProgress();
   renderPhotos();
   renderBadges();
-  renderCompare();
   renderSkills();
 }
 
-function renderNoData(){
-  const html=`<div class="empty"><div class="empty-icon">🚀</div><div class="empty-title">Waiting for launch!</div><div class="empty-sub">Open the Kid App on the iPad and have your child enter their name to begin!</div></div>`;
-  ['overview','progress','photos','badges','compare'].forEach(t=>document.getElementById('tab-'+t).innerHTML=html);
+function renderNoData() {
+  const html = `<div class="empty"><div class="empty-icon">🚀</div>
+    <div class="empty-title">Waiting for launch!</div>
+    <div class="empty-sub">Open the Kid App on the iPad and have her enter her name to begin the mission!</div></div>`;
+  ['overview','progress','photos','badges'].forEach(t => document.getElementById('tab-'+t).innerHTML = html);
 }
 
-// ── OVERVIEW ──
-function renderOverview(){
-  const p=currentProfile(); if(!p) return;
-  const comp=p.completed||{};
-  const done=Object.keys(comp).length;
-  const photos=Object.values(comp).filter(v=>v.type==='photo').length;
-  const quizzes=Object.values(comp).filter(v=>v.type==='quiz').length;
-  const stars=p.stars||0;
-  const pct=Math.round(done/TOTAL*100);
-  const ts=p.updated_at?new Date(p.updated_at).getTime():0;
-  const recent=Object.entries(comp).sort((a,b)=>(b[1].timestamp||0)-(a[1].timestamp||0)).slice(0,8);
+// ── OVERVIEW ──────────────────────────────────
+function renderOverview() {
+  const comp = STATE.completed || {};
+  const done = Object.keys(comp).length;
+  const photos = Object.values(comp).filter(v=>v.type==='photo').length;
+  const quizzes = Object.values(comp).filter(v=>v.type==='quiz').length;
+  const gym = Object.values(comp).filter(v=>v.type==='gym').length;
+  const pct = Math.round(done/TOTAL_POSSIBLE*100);
+  const stars = STATE.stars || 0;
+  const recent = Object.entries(comp).sort((a,b)=>(b[1].timestamp||0)-(a[1].timestamp||0)).slice(0,8);
 
-  document.getElementById('tab-overview').innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:8px">
-      <div>
-        <div style="font-size:20px;font-weight:800">${p.student_name}</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px">Last active: ${fmtTime(ts)}</div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-family:'Orbitron',sans-serif;font-size:24px;font-weight:700;color:var(--yellow)">${stars} ⭐</div>
-        <div style="font-size:11px;color:var(--muted)">Star Power</div>
-      </div>
+  document.getElementById('tab-overview').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${done}</div><div class="stat-label">Activities Done</div><div class="stat-sub">of ${TOTAL_POSSIBLE} total</div></div>
+      <div class="stat-card g"><div class="stat-num">${quizzes}</div><div class="stat-label">Quizzes Passed</div><div class="stat-sub">AI-tested</div></div>
+      <div class="stat-card p"><div class="stat-num">${photos}</div><div class="stat-label">Photos Uploaded</div><div class="stat-sub">work submitted</div></div>
+      <div class="stat-card y"><div class="stat-num">${stars}</div><div class="stat-label">Stars Earned</div><div class="stat-sub">⭐ Star Power</div></div>
     </div>
 
     <div class="ov-prog">
-      <div class="ov-row"><span class="ov-label">Overall Summer Progress</span><span class="ov-val">${done} / ${TOTAL} · ${pct}%</span></div>
-      <div class="pb-wrap"><div class="pb" style="width:${pct}%"></div></div>
-    </div>
-
-    <div class="stat-grid">
-      <div class="stat-card"><div class="stat-num">${done}</div><div class="stat-label">Activities Done</div><div class="stat-sub">of ${TOTAL} total</div></div>
-      <div class="stat-card g"><div class="stat-num">${quizzes}</div><div class="stat-label">Quizzes Passed</div></div>
-      <div class="stat-card p"><div class="stat-num">${photos}</div><div class="stat-label">Photos Uploaded</div></div>
-      <div class="stat-card y"><div class="stat-num">${(p.earned_badges||[]).length}</div><div class="stat-label">Badges Earned</div></div>
+      <div class="ov-row"><span class="ov-label">Overall Summer Progress</span><span class="ov-val">${done} / ${TOTAL_POSSIBLE} · ${pct}%</span></div>
+      <div class="prog-bar-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
     </div>
 
     <div class="sh">Recent Activity</div>
     <div class="feed">
-      ${recent.length===0?'<div class="empty" style="padding:20px"><div class="empty-icon">🌙</div><div class="empty-title">No activities yet</div></div>':
-        recent.map(([id,v])=>{
-          const dc={photo:'#ec4899',quiz:'#7c3aed',checkin:'#059669',gym:'#f97316'};
-          const dl={photo:'📸 Photo',quiz:'🧠 Quiz',checkin:'✅ Check-in',gym:'🤸 Gym'};
+      ${recent.length===0 ? '<div class="empty" style="padding:24px"><div class="empty-icon">🌙</div><div class="empty-title">No activities yet</div></div>' :
+        recent.map(([id,v]) => {
+          const dotColors={photo:'#ec4899',quiz:'#7c3aed',checkin:'#059669',gym:'#f9a8d4'};
+          const typeLabels={photo:'📸 Photo',quiz:'🧠 Quiz',checkin:'✅ Check-in',gym:'🤸 Gym'};
           const tc={photo:'tp-photo',quiz:'tp-quiz',checkin:'tp-checkin',gym:'tp-gym'};
           return `<div class="feed-item">
-            <div class="feed-dot" style="background:${dc[v.type]||'#7c3aed'}"></div>
-            <div class="feed-body"><div class="feed-title">Activity ${id.toUpperCase()}</div><div class="feed-time">${fmtDate(v.timestamp)}</div></div>
-            <div class="type-pill ${tc[v.type]||'tp-checkin'}">${dl[v.type]||'Done'}</div>
+            <div class="feed-dot" style="background:${dotColors[v.type]||'#7c3aed'}"></div>
+            <div class="feed-body">
+              <div class="feed-title">Activity ${id.toUpperCase()}</div>
+              <div class="feed-time">${fmtDate(v.timestamp)}</div>
+            </div>
+            <div class="type-pill ${tc[v.type]||'tp-checkin'}">${typeLabels[v.type]||'Done'}</div>
           </div>`;
         }).join('')}
     </div>
 
-    <div class="sh">This Week's Focus</div>
-    <div style="background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)">
-      <ul style="font-size:13px;color:var(--muted);line-height:1.9;padding-left:18px">
-        <li><strong>Phonics:</strong> Blend consonant clusters (bl, cr, str) with magnetic letters</li>
+    <div class="sh">This Week's Focus Areas</div>
+    <div style="background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)">
+      <ul style="font-size:13px;color:var(--muted);line-height:1.9;padding-left:20px">
+        <li><strong>Phonics:</strong> Blend consonant clusters (bl, cr, str) using magnetic letters</li>
         <li><strong>Math:</strong> Count to 120 and practice tens + ones with beans in cups</li>
         <li><strong>Fluency:</strong> Read the same short book 3 days in a row — time how fast she gets!</li>
-        <li><strong>Writing:</strong> One sentence per day with capital letter + period</li>
-        <li><strong>Gymnastics:</strong> Mon / Wed / Fri — 15 min backyard session, warm up first!</li>
+        <li><strong>Writing:</strong> One complete sentence per day with capital letter + period</li>
+        <li><strong>Gymnastics:</strong> 15-min backyard session Mon / Wed / Fri — warm up first!</li>
       </ul>
     </div>`;
 }
 
-// ── PROGRESS ──
-function renderProgress(){
-  const p=currentProfile(); if(!p) return;
-  const comp=p.completed||{};
-  const weekRows=WEEKS_META.map(w=>{
-    const done=Object.keys(comp).filter(k=>k.startsWith(w.prefix)).length;
-    const pct=Math.min(Math.round(done/w.total*100),100);
-    const status=pct===100?'✅':pct>0?'🔄':'🔒';
+// ── PROGRESS ──────────────────────────────────
+function renderProgress() {
+  const comp = STATE.completed || {};
+  const weekRows = WEEKS_META.map(w => {
+    const done = Object.keys(comp).filter(k=>k.startsWith(w.prefix)).length;
+    const pct = Math.min(Math.round(done/w.total*100),100);
+    const status = pct===100 ? '✅' : pct>0 ? '🔄' : '🔒';
     return `<div class="week-row">
       <div class="w-emoji">${w.emoji}</div>
       <div class="w-info"><div class="w-name">${w.name}</div><div class="w-dates">${w.dates}</div></div>
-      <div class="w-bar"><div class="pb-wrap"><div class="pb" style="width:${pct}%"></div></div><div class="w-pct">${pct}%</div></div>
+      <div class="w-bar-wrap">
+        <div class="prog-bar-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
+        <div class="w-pct">${pct}%</div>
+      </div>
       <div class="w-status">${status}</div>
     </div>`;
   }).join('');
 
-  const subData=[
-    {name:'📸 Photos',count:Object.values(comp).filter(v=>v.type==='photo').length,max:40,color:'#ec4899'},
-    {name:'🧠 Quizzes',count:Object.values(comp).filter(v=>v.type==='quiz').length,max:30,color:'#7c3aed'},
-    {name:'✅ Check-ins',count:Object.values(comp).filter(v=>v.type==='checkin').length,max:60,color:'#059669'},
-    {name:'🤸 Gym',count:Object.values(comp).filter(v=>v.type==='gym').length,max:20,color:'#f97316'},
+  const subData = [
+    {name:'📸 Photos Submitted',count:Object.values(comp).filter(v=>v.type==='photo').length,max:40,color:'#ec4899'},
+    {name:'🧠 Quizzes Passed',count:Object.values(comp).filter(v=>v.type==='quiz').length,max:30,color:'#7c3aed'},
+    {name:'✅ Check-ins Done',count:Object.values(comp).filter(v=>v.type==='checkin').length,max:60,color:'#059669'},
+    {name:'🤸 Gym Sessions',count:Object.values(comp).filter(v=>v.type==='gym').length,max:20,color:'#f9a8d4'},
   ];
 
-  const DOLCH=['after','again','an','any','ask','as','by','could','every','fly','from','give','going','had','has','her','him','his','how','just','know','let','live','may','of','old','once','open','over','put','round','some','stop','take','thank','them','then','think','walk','were','when'];
+  const DOLCH = ['after','again','an','any','ask','as','by','could','every','fly','from','give','going','had','has','her','him','his','how','just','know','let','live','may','of','old','once','open','over','put','round','some','stop','take','thank','them','then','think','walk','were','when'];
 
-  document.getElementById('tab-progress').innerHTML=`
-    <div class="sh">Week by Week — ${p.student_name}</div>
+  document.getElementById('tab-progress').innerHTML = `
+    <div class="sh">Week by Week</div>
     <div class="week-table">${weekRows}</div>
 
-    <div class="sh">Activity Breakdown</div>
-    <div style="background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:20px">
+    <div class="sh">Activity Type Breakdown</div>
+    <div style="background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:24px">
       ${subData.map(s=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-        <div style="font-size:13px;font-weight:600;width:110px">${s.name}</div>
-        <div class="pb-wrap"><div class="pb" style="width:${Math.min(s.count/s.max*100,100)}%;background:${s.color}"></div></div>
+        <div style="font-size:13px;font-weight:600;width:190px">${s.name}</div>
+        <div class="prog-bar-wrap"><div class="prog-bar" style="width:${Math.min(s.count/s.max*100,100)}%;background:${s.color}"></div></div>
         <div style="font-size:13px;font-weight:700;width:24px;text-align:right">${s.count}</div>
       </div>`).join('')}
     </div>
 
-    <div class="sh">Dolch Sight Word Tracker — click to mark mastered</div>
-    <div style="background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:20px">
-      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Click a word when she reads it automatically (no sounding out).</p>
+    <div class="sh">Dolch Sight Word Tracker — click to mark as mastered!</div>
+    <div style="background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:24px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Practice 5 new words per week. Click a word when she reads it automatically.</p>
       <div>${DOLCH.map(w=>`<span class="word-chip" onclick="this.classList.toggle('mastered')">${w}</span>`).join('')}</div>
-      <p style="font-size:11px;color:var(--muted);margin-top:8px">Tip: Screenshot the page to save your progress!</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px">Green = mastered (reads without sounding out) · Resets on page refresh — screenshot to save!</p>
     </div>`;
 }
 
-// ── PHOTOS ──
-function renderPhotos(){
-  const p=currentProfile(); if(!p) return;
-  const myPhotos=PHOTOS.filter(ph=>ph.student_name===p.student_name);
-  if(myPhotos.length===0){
-    document.getElementById('tab-photos').innerHTML=`<div class="empty"><div class="empty-icon">📸</div><div class="empty-title">No photos yet!</div><div class="empty-sub">When ${p.student_name} uploads a photo of her work, it will appear here.</div></div>`;
+// ── PHOTOS ────────────────────────────────────
+function renderPhotos() {
+  if (PHOTOS.length===0) {
+    document.getElementById('tab-photos').innerHTML = `<div class="empty">
+      <div class="empty-icon">📸</div>
+      <div class="empty-title">No photos yet!</div>
+      <div class="empty-sub">When she uploads a photo of her work in the Kid App, it will appear here.</div>
+    </div>`;
     return;
   }
-  document.getElementById('tab-photos').innerHTML=`
-    <div class="sh">${myPhotos.length} Photos from ${p.student_name}</div>
+  document.getElementById('tab-photos').innerHTML = `
+    <div class="sh">${PHOTOS.length} Photos Uploaded</div>
     <div class="photo-grid">
-      ${myPhotos.map((ph,i)=>`<div class="photo-card" onclick="openLightbox(${i})">
-        <img src="${ph.photo_url}" alt="Work" loading="lazy"
-          onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23f3e8ff%22 width=%22100%22 height=%22100%22/><text y=%2255%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2240%22>📸</text></svg>'">
+      ${PHOTOS.map((p,i)=>`<div class="photo-card" onclick="openLightbox(${i})">
+        <img src="${p.photo_url}" alt="Work" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23f3e8ff%22 width=%22100%22 height=%22100%22/><text y=%2255%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2240%22>📸</text></svg>'">
         <div class="photo-card-info">
-          <div class="photo-act">${ph.activity_id}</div>
-          <div class="photo-date">${fmtDate(new Date(ph.created_at).getTime())}</div>
+          <div class="photo-act">Activity ${p.activity_id}</div>
+          <div class="photo-date">${fmtDate(new Date(p.created_at).getTime())}</div>
         </div>
       </div>`).join('')}
     </div>`;
-  // store filtered for lightbox
-  window._curPhotos=myPhotos;
 }
-function openLightbox(i){
-  const ph=(window._curPhotos||PHOTOS)[i];
-  document.getElementById('lbImg').src=ph.photo_url;
-  document.getElementById('lbTitle').textContent=ph.activity_id;
-  document.getElementById('lbSub').textContent=fmtDate(new Date(ph.created_at).getTime());
+function openLightbox(i) {
+  const p = PHOTOS[i];
+  document.getElementById('lbImg').src = p.photo_url;
+  document.getElementById('lbTitle').textContent = 'Activity ' + p.activity_id.toUpperCase();
+  document.getElementById('lbSub').textContent = fmtDate(new Date(p.created_at).getTime());
   document.getElementById('lightbox').classList.add('open');
 }
-function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
 
-// ── BADGES ──
-function renderBadges(){
-  const p=currentProfile(); if(!p) return;
-  const earned=p.earned_badges||[];
-  document.getElementById('tab-badges').innerHTML=`
-    <div class="sh">Galaxy Badges — ${p.student_name}</div>
+// ── BADGES ────────────────────────────────────
+function renderBadges() {
+  const earned = STATE.earned_badges || [];
+  document.getElementById('tab-badges').innerHTML = `
+    <div class="sh">Galaxy Badge Collection</div>
     <div class="badge-grid">
       ${BADGES_META.map(b=>{
-        const e=earned.includes(b.id);
+        const e = earned.includes(b.id);
         return `<div class="badge-card ${e?'earned':'locked'}">
           <div class="b-icon">${b.emoji}</div>
           <div class="b-name">${b.name}</div>
-          <div class="b-req">${e?'🌟 EARNED!':b.req}</div>
+          <div class="b-req">${e ? '🌟 EARNED!' : b.req}</div>
         </div>`;
       }).join('')}
     </div>
 
-    <div class="sh">Reward Ideas</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+    <div class="sh">Free Reward Ideas</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
       ${[
-        {i:'🎟️',n:'Special Outing',d:'She picks: Starkey Park, library, or splash pad'},
-        {i:'🍦',n:'Ice Cream Date',d:'One-on-one trip — any flavor!'},
+        {i:'🎟️',n:'Special Outing',d:'She picks: Starkey Park, library hunt, or splash pad afternoon'},
+        {i:'🍦',n:'Ice Cream Date',d:'One-on-one trip — any flavor! Connects to lemonade stand math 😄'},
         {i:'🎨',n:'Art Supplies',d:'New crayons or notebook from the dollar store'},
-        {i:'🌙',n:'Stay-Up Late Pass',d:'30 min extra to read by flashlight in a fort'},
-        {i:'🎬',n:'Movie Night',d:'Film + popcorn + blanket fort'},
-        {i:'👩‍🚀',n:'GRAND REWARD',d:'Beach day, nature center, or 1st grade kit backpack'},
-      ].map(r=>`<div style="background:var(--card);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:flex-start">
-        <div style="font-size:22px">${r.i}</div>
-        <div><div style="font-size:13px;font-weight:700">${r.n}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5">${r.d}</div></div>
+        {i:'🌙',n:'Stay-Up Late Pass',d:'30 extra minutes to read by flashlight in a blanket fort'},
+        {i:'🎬',n:'Movie Night',d:'Family film + popcorn + blanket fort. Pick a space or animal theme!'},
+        {i:'👩‍🚀',n:'GRAND REWARD',d:'Beach day, nature center, or a 1st grade kit backpack she picks out'},
+      ].map(r=>`<div style="background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start">
+        <div style="font-size:24px">${r.i}</div>
+        <div><div style="font-size:13px;font-weight:700">${r.n}</div><div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5">${r.d}</div></div>
       </div>`).join('')}
     </div>`;
 }
 
-// ── COMPARE ──
-function renderCompare(){
-  if(ALL_PROFILES.length<2){
-    document.getElementById('tab-compare').innerHTML=`<div class="empty"><div class="empty-icon">👧</div><div class="empty-title">Only one astronaut so far!</div><div class="empty-sub">Once your second daughter creates her profile in the Kid App, her progress will appear here for comparison.</div></div>`;
-    return;
-  }
-  document.getElementById('tab-compare').innerHTML=`
-    <div class="sh">Side by Side — All Astronauts</div>
-    ${ALL_PROFILES.map((p,pi)=>{
-      const comp=p.completed||{};
-      const done=Object.keys(comp).length;
-      const pct=Math.round(done/TOTAL*100);
-      const photos=Object.values(comp).filter(v=>v.type==='photo').length;
-      const quizzes=Object.values(comp).filter(v=>v.type==='quiz').length;
-      const ts=p.updated_at?new Date(p.updated_at).getTime():0;
-      return `<div class="compare-card">
-        <div class="compare-name">
-          <div style="width:36px;height:36px;border-radius:50%;background:${AVATAR_COLORS[pi%AVATAR_COLORS.length]};display:flex;align-items:center;justify-content:center;font-size:18px">👩‍🚀</div>
-          ${p.student_name}
-          <span style="font-size:12px;color:var(--muted);font-weight:400">· last active ${fmtTime(ts)}</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-          <div class="pb-wrap"><div class="pb" style="width:${pct}%"></div></div>
-          <div style="font-size:13px;font-weight:700;color:var(--purple);white-space:nowrap">${pct}% · ${done}/${TOTAL}</div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
-          <div><div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--yellow)">${p.stars||0}</div><div style="font-size:11px;color:var(--muted)">stars</div></div>
-          <div><div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--green)">${quizzes}</div><div style="font-size:11px;color:var(--muted)">quizzes</div></div>
-          <div><div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--pink)">${photos}</div><div style="font-size:11px;color:var(--muted)">photos</div></div>
-          <div><div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--purple)">${(p.earned_badges||[]).length}</div><div style="font-size:11px;color:var(--muted)">badges</div></div>
-        </div>
-      </div>`;
-    }).join('')}`;
-}
-
-// ── SKILLS ──
-function renderSkills(){
-  const notes=[
-    {color:'#7c3aed',title:'📖 Reading & Phonics — 1st Grade Targets',body:`<strong>Phonics:</strong> Blend consonant clusters (bl, cr, dr, str, spr) and read 1–2 syllable words with long + short vowels and endings (-ed, -ing, -s).<br><br><strong>Sight Words:</strong> All 41 Dolch 1st grade words read automatically — no sounding out. Track on the Progress tab.<br><br><strong>Fluency:</strong> Read the same short book 3 days in a row — timed reads build speed. Have her read to you, to a stuffed animal, and to a grandparent.<br><br><strong>Comprehension:</strong> After every book ask: Who? What? When? Where? Why? How? For nonfiction: What's the topic? Tell me 2 details.`},
-    {color:'#059669',title:'✏️ Writing — What 1st Grade Expects',body:`<strong>Sentence basics:</strong> Capital letter to start, period or question mark at end, spaces between words, complete thought.<br><br><strong>Writing types:</strong> Narrative (story with beginning/middle/end), Opinion (I think ___ because ___), Expository (how to do something step by step).<br><br><strong>At home:</strong> Don't correct spelling — focus on ideas + punctuation. Invented spelling is developmentally normal.<br><br><strong>Daily habit:</strong> One sentence per day in a summer journal. Let her pick the topic.`},
-    {color:'#0891b2',title:'🔢 Math — Key 1st Grade Standards (Pasco BEST)',body:`<strong>Number sense to 120:</strong> Count forward AND backward from any number up to 120. Count by 2s, 5s, and 10s.<br><br><strong>Addition & Subtraction (0–20):</strong> Solve using drawings, number lines, equations. Know all "make 10" pairs.<br><br><strong>Place Value:</strong> Tens + ones in two-digit numbers. 47 = 4 tens + 7 ones.<br><br><strong>Time:</strong> Tell time to the hour and half-hour on an analog clock.<br><br><strong>Money:</strong> Penny (1¢), nickel (5¢), dime (10¢), quarter (25¢) — count mixed sets.`},
-    {color:'#ec4899',title:'🤸 Gymnastics — Progressive Skill Plans',body:`<strong>Full Cartwheel goal:</strong> Straight legs, pointed toes, hands on chalk line, two-footed landing. Connect 3 in a row.<br><br><strong>Drill sequence:</strong> Chalk line hands → straight legs + toes → narrow tape line → 3 in a row → 5 in a row → one-hand release → showcase Aug 10.<br><br><strong>Side Handstand goal:</strong> Freestanding hold 3 seconds, square hips.<br><br><strong>Drill sequence:</strong> Wall kick-up 3 sec → side at wall 5 sec → one foot off wall → spotter-assisted → 1–2 sec free → 3 sec free → clean entry.<br><br><strong>Warm-up always:</strong> 20 jumping jacks → arm circles → leg swings × 10 → frog stretch 30 sec → bridge holds × 5.`},
-    {color:'#f59e0b',title:'💡 Pasco County Family Tips',body:`<strong>20 minutes a day:</strong> Read WITH your child at least 20 min/day — even after she can read independently. Choose books ABOVE her level.<br><br><strong>Preview words:</strong> Before reading, pick 2 interesting words and explain them. Have her listen for them.<br><br><strong>Think aloud:</strong> Share your thinking as you read: "I predict... I wonder..." This models comprehension strategies.<br><br><strong>New Worlds Reading Initiative:</strong> Eligible Pasco K–5 students receive a free book monthly. Check newworldsreading.com.<br><br><strong>FAST Assessment:</strong> She'll be tested on Oral Reading Fluency, Phonemic Awareness, and Phonics at the start of 1st grade. The packet + daily reading prepares her directly.`},
+// ── SKILLS ────────────────────────────────────
+function renderSkills() {
+  const notes = [
+    {color:'#7c3aed',title:'📖 Reading & Phonics — 1st Grade Targets',body:`
+      <strong>Phonics:</strong> Blend consonant clusters (bl, cr, dr, fl, gr, str, spr) and read 1–2 syllable words with long + short vowel patterns and endings (-ed, -ing, -s, -es).<br><br>
+      <strong>Sight Words:</strong> All 41 Dolch 1st grade words read with automaticity — no sounding out. Use the tracker on the Progress tab to mark each word she masters.<br><br>
+      <strong>Fluency strategy:</strong> Read the same short book 3 days in a row — timed reads build speed. Have her read to you, to a stuffed animal, and to a grandparent for three different "audiences."<br><br>
+      <strong>Comprehension:</strong> After every book, ask: Who? What? When? Where? Why? How? For nonfiction: What's the topic? Tell me 2 details.
+    `},
+    {color:'#059669',title:'✏️ Writing — What 1st Grade Expects',body:`
+      <strong>Sentence basics:</strong> Capital letter to start, period or question mark at the end, spaces between words, complete thought.<br><br>
+      <strong>Writing types:</strong> Narrative (tell a story with beginning/middle/end), Opinion (I think ___ because ___), Expository (how to do something step by step).<br><br>
+      <strong>At home:</strong> Don't correct spelling — focus on ideas + punctuation. Invented spelling is developmentally normal. What matters is getting thoughts on paper.<br><br>
+      <strong>Daily habit:</strong> One sentence per day in a summer journal. Let her pick the topic. Celebrate the writing, not the perfection.
+    `},
+    {color:'#0891b2',title:'🔢 Math — Key 1st Grade Standards (Pasco BEST)',body:`
+      <strong>Number sense to 120:</strong> Count forward AND backward from any number up to 120. Count by 2s, 5s, and 10s.<br><br>
+      <strong>Addition & Subtraction (0–20):</strong> Solve using drawings, number lines, and equations. Know all "make 10" pairs by heart (1+9, 2+8, etc.).<br><br>
+      <strong>Place Value:</strong> Understand tens + ones in two-digit numbers. 47 = 4 tens + 7 ones. Compare numbers using &gt;, &lt;, =.<br><br>
+      <strong>Time:</strong> Tell time to the hour and half-hour on an analog clock.<br><br>
+      <strong>Money:</strong> Identify penny (1¢), nickel (5¢), dime (10¢), quarter (25¢) and count mixed coin sets.<br><br>
+      <strong>Geometry:</strong> Identify 2D (circle, square, rectangle, triangle) and 3D (sphere, cube, cylinder, cone) shapes. Partition shapes into halves and fourths.
+    `},
+    {color:'#ec4899',title:'🤸 Gymnastics — Progressive Skill Plans',body:`
+      <strong>Full Cartwheel goal:</strong> Straight legs, pointed toes, hands on a straight chalk line, two-footed controlled landing. Connect 3 in a row.<br><br>
+      <strong>Cartwheel drill sequence:</strong> Chalk line hands → straight legs + pointed toes → narrow tape line → 3 in a row → 5 in a row → one-hand release → family showcase Aug 10.<br><br>
+      <strong>Side Handstand goal:</strong> Freestanding hold for 3 seconds with square hips.<br><br>
+      <strong>Handstand drill sequence:</strong> Wall kick-up 3 sec → side at wall 5 sec → one foot off wall → spotter-assisted → 1–2 sec freestanding → 3 sec freestanding → clean entry from cartwheel.<br><br>
+      <strong>Warm-up (always required!):</strong> 20 jumping jacks → arm circles → leg swings × 10 → frog stretch 30 sec → bridge holds × 5.<br><br>
+      <strong>Practice schedule:</strong> Mon / Wed / Fri afternoons, 15 minutes each session. Video occasionally so she can self-correct!
+    `},
+    {color:'#f59e0b',title:'💡 Pasco County Family Tips',body:`
+      <strong>20 minutes a day:</strong> The Pasco literacy guide recommends reading WITH your child at least 20 min/day — even after she reads independently. Choose books ABOVE her level to build vocabulary.<br><br>
+      <strong>Preview words:</strong> Before reading, scan the book and pick 2 interesting words. Tell her what they mean. Have her listen for them while you read.<br><br>
+      <strong>Think aloud:</strong> Share your thinking as you read: "I predict... I feel... I wonder..." This models comprehension strategies she'll use in school.<br><br>
+      <strong>New Worlds Reading Initiative:</strong> Eligible Pasco K–5 students receive a free book mailed home monthly. Check <em>newworldsreading.com</em>.<br><br>
+      <strong>New Worlds Scholarship:</strong> Covers tutoring, summer programs, and instructional materials including tablets. Check eligibility at <em>pascoschools.org</em>.<br><br>
+      <strong>FAST Assessment:</strong> She'll be assessed on Oral Reading Fluency, Phonemic Awareness, and Phonics at the start of 1st grade. The packet + daily reading directly prepares her for these screeners.
+    `},
   ];
-  document.getElementById('tab-skills').innerHTML=`
+  document.getElementById('tab-skills').innerHTML = `
     <div class="sh">Pasco County 1st Grade Standards — Parent Guide</div>
-    ${notes.map(n=>`<div class="note" style="border-left-color:${n.color}"><div class="note-title">${n.title}</div><div class="note-body">${n.body}</div></div>`).join('')}`;
+    ${notes.map(n=>`<div class="note" style="border-left-color:${n.color}">
+      <div class="note-title">${n.title}</div>
+      <div class="note-body">${n.body}</div>
+    </div>`).join('')}`;
 }
 
-// ── NAV ──
-function showTab(id,el){
+// ── NAV ──────────────────────────────────────
+function showTab(id, el) {
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   if(el) el.classList.add('active');
 }
 
-// ── INIT ──
-window.addEventListener('load',()=>{ loadAll(); renderSkills(); setInterval(loadAll,60000); });
+// ── INIT ─────────────────────────────────────
+window.addEventListener('load', () => {
+  loadAll();
+  renderSkills(); // skills don't need DB
+  setInterval(loadAll, 60000); // auto-refresh every 60s
+});
 
-// Realtime subscription
-sb.channel('db-changes')
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'progress'},()=>loadAll())
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'photos'},()=>loadAll())
-  .subscribe();
+// Real-time subscription
+async function setupRealtime() {
+  sb.channel('progress-changes')
+    .on('postgres_changes', {event:'UPDATE', schema:'public', table:'progress'}, () => loadAll())
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'photos'}, () => loadAll())
+    .subscribe();
+}
+setupRealtime();
 </script>
 </body>
 </html>
