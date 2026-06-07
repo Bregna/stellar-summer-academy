@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🚀 Stellar Summer Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--space:#0a0a2e;--purple:#7c3aed;--purple-light:#a78bfa;--pink:#ec4899;--yellow:#fbbf24;--teal:#06b6d4;--green:#10b981;--orange:#f97316;--card:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.15)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--space);color:#fff;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 20% 50%,#1a0533 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,#0a1a3a 0%,transparent 50%),var(--space)}
+.stars::before,.stars::after{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(2px 2px at 10% 15%,white,transparent),radial-gradient(1px 1px at 25% 40%,white,transparent),
+    radial-gradient(2px 2px at 40% 8%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 55% 60%,white,transparent),
+    radial-gradient(2px 2px at 70% 25%,white,transparent),radial-gradient(1px 1px at 85% 75%,rgba(255,255,255,.7),transparent),
+    radial-gradient(1px 1px at 15% 80%,white,transparent),radial-gradient(2px 2px at 90% 45%,rgba(255,255,255,.9),transparent),
+    radial-gradient(1px 1px at 35% 90%,white,transparent),radial-gradient(1px 1px at 60% 85%,rgba(255,255,255,.6),transparent),
+    radial-gradient(1px 1px at 5% 55%,white,transparent),radial-gradient(1px 1px at 75% 10%,rgba(255,255,255,.8),transparent),
+    radial-gradient(1px 1px at 95% 15%,white,transparent),radial-gradient(1px 1px at 50% 70%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 65% 35%,white,transparent)}
+.stars::after{animation:twinkle 4s infinite alternate;
+  background-image:radial-gradient(1px 1px at 8% 92%,rgba(255,255,255,.6),transparent),
+    radial-gradient(2px 2px at 32% 65%,white,transparent),radial-gradient(1px 1px at 48% 18%,rgba(255,255,255,.8),transparent),
+    radial-gradient(1px 1px at 72% 82%,white,transparent),radial-gradient(2px 2px at 88% 38%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1px 1px at 18% 48%,white,transparent),radial-gradient(1px 1px at 58% 28%,rgba(255,255,255,.7),transparent),
+    radial-gradient(2px 2px at 38% 78%,white,transparent)}
+@keyframes twinkle{from{opacity:.5}to{opacity:1}}
+.planet{position:fixed;border-radius:50%;pointer-events:none;z-index:0;animation:float 8s ease-in-out infinite}
+.p1{width:80px;height:80px;background:radial-gradient(circle at 30% 30%,#a78bfa,#4c1d95);top:8%;right:5%;box-shadow:0 0 30px rgba(124,58,237,.4)}
+.p2{width:50px;height:50px;background:radial-gradient(circle at 30% 30%,#fb923c,#7c2d12);top:60%;left:3%;box-shadow:0 0 20px rgba(251,146,60,.4);animation-delay:-3s}
+.p3{width:35px;height:35px;background:radial-gradient(circle at 30% 30%,#34d399,#065f46);bottom:20%;right:8%;box-shadow:0 0 15px rgba(52,211,153,.4);animation-delay:-6s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-15px) rotate(5deg)}}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.active{display:block}
+/* BUTTONS */
+.btn{display:block;width:100%;padding:18px 24px;border-radius:24px;border:none;font-family:'Fredoka One',cursive;font-size:22px;cursor:pointer;margin-bottom:12px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:scale(1.03)}.btn:active{transform:scale(.97)}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 8px 32px rgba(124,58,237,.5)}
+.btn-yellow{background:linear-gradient(135deg,#fbbf24,#f97316);color:#1a0a00;box-shadow:0 8px 32px rgba(251,191,36,.4)}
+.btn-teal{background:linear-gradient(135deg,#06b6d4,#0891b2);color:#fff;box-shadow:0 8px 32px rgba(6,182,212,.4)}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 8px 32px rgba(16,185,129,.4)}
+.btn-pink{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;box-shadow:0 8px 32px rgba(236,72,153,.4)}
+.btn-orange{background:linear-gradient(135deg,#f97316,#c2410c);color:#fff;box-shadow:0 8px 32px rgba(249,115,22,.4)}
+.btn-sm{font-size:16px;padding:12px 18px}
+/* CARDS */
+.card{background:var(--card);border:2px solid var(--border);border-radius:28px;padding:24px 20px;margin-bottom:16px}
+.card-label{font-family:'Fredoka One',cursive;font-size:20px;color:var(--yellow);margin-bottom:12px;display:block}
+.input{width:100%;padding:16px 20px;border-radius:20px;border:2px solid var(--purple);background:rgba(255,255,255,.1);color:#fff;font-family:'Nunito',sans-serif;font-size:20px;font-weight:700;outline:none;margin-bottom:16px}
+.input:focus{border-color:var(--yellow)}.input::placeholder{color:rgba(255,255,255,.4)}
+/* WELCOME */
+.rocket-anim{font-size:80px;display:block;animation:rocketBounce 2s ease-in-out infinite;text-align:center;margin-bottom:16px}
+@keyframes rocketBounce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+.big-title{font-family:'Fredoka One',cursive;font-size:36px;background:linear-gradient(135deg,#fbbf24,#f97316,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:8px;line-height:1.2}
+.big-sub{font-size:16px;color:rgba(255,255,255,.7);text-align:center;margin-bottom:28px}
+/* PROFILE PICKER */
+.profile-btn{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border-radius:20px;border:2px solid var(--border);background:var(--card);color:#fff;font-family:'Fredoka One',cursive;font-size:18px;cursor:pointer;margin-bottom:10px;transition:transform .15s,border-color .2s}
+.profile-btn:hover{transform:scale(1.02);border-color:var(--yellow)}
+.profile-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.profile-info{text-align:left}
+.profile-name{font-size:18px;color:#fff}
+.profile-stars{font-size:13px;color:var(--yellow);margin-top:2px}
+.divider-line{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.4);font-size:13px;margin:8px 0}
+.divider-line::before,.divider-line::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
+/* HOME */
+.name-display{font-family:'Fredoka One',cursive;font-size:26px;color:var(--yellow);text-align:center}
+.name-sub{font-size:13px;color:rgba(255,255,255,.5);text-align:center;margin-top:2px;margin-bottom:20px}
+/* XP BAR */
+.xp-wrap{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:16px 20px;margin-bottom:16px}
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.xp-label{font-size:13px;color:rgba(255,255,255,.6);font-weight:700}
+.xp-stars{font-size:18px;font-weight:800;color:var(--yellow)}
+.xp-track{background:rgba(255,255,255,.1);border-radius:20px;height:14px;overflow:hidden}
+.xp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#7c3aed,#ec4899,#fbbf24);transition:width .6s ease;min-width:4px}
+/* BADGES */
+.badges-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.badges-row::-webkit-scrollbar{display:none}
+.badge-chip{flex-shrink:0;background:var(--card);border:2px solid var(--border);border-radius:16px;padding:10px 14px;text-align:center;min-width:72px}
+.badge-chip.earned{border-color:var(--yellow);background:rgba(251,191,36,.15);animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 8px rgba(251,191,36,.3)}50%{box-shadow:0 0 20px rgba(251,191,36,.6)}}
+.badge-icon{font-size:28px;display:block;margin-bottom:4px}
+.badge-name{font-size:10px;font-weight:700;color:rgba(255,255,255,.7)}
+.badge-chip.earned .badge-name{color:var(--yellow)}
+.badge-chip.locked .badge-icon{filter:grayscale(1) opacity(.4)}
+.badge-chip.locked .badge-name{color:rgba(255,255,255,.3)}
+/* WEEK/DAY CARDS */
+.sec-title{font-family:'Fredoka One',cursive;font-size:22px;color:var(--purple-light);margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.wcard{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:16px 12px;text-align:center;cursor:pointer;transition:transform .15s,border-color .2s;position:relative}
+.wcard:hover{transform:scale(1.03);border-color:var(--purple)}
+.wcard.done{border-color:var(--green)}
+.wcard-emoji{font-size:32px;margin-bottom:6px;display:block}
+.wcard-name{font-family:'Fredoka One',cursive;font-size:14px;color:#fff;line-height:1.3}
+.wcard-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+.wcard-check{position:absolute;top:8px;right:8px;font-size:16px}
+/* ACTIVITY VIEW */
+.back-btn{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--border);border-radius:16px;padding:10px 16px;color:var(--purple-light);font-family:'Fredoka One',cursive;font-size:16px;cursor:pointer;margin-bottom:16px;transition:transform .15s;width:fit-content}
+.back-btn:hover{transform:scale(1.03)}
+.day-hdr{background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(236,72,153,.2));border:2px solid rgba(124,58,237,.4);border-radius:24px;padding:20px;margin-bottom:16px;text-align:center}
+.day-title{font-family:'Fredoka One',cursive;font-size:24px;color:var(--yellow);margin-bottom:4px}
+.day-sub{font-size:14px;color:rgba(255,255,255,.6)}
+.day-prog{font-size:13px;color:var(--purple-light);margin-top:8px;font-weight:700}
+/* ACTIVITY CARDS */
+.act-card{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:18px 16px;margin-bottom:12px;transition:border-color .2s,transform .15s}
+.act-card:hover{transform:translateX(4px)}
+.act-card.done{border-color:var(--green);background:rgba(16,185,129,.1)}
+.act-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.act-icon{font-size:32px;flex-shrink:0}
+.act-info{flex:1}
+.act-subject{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.act-name{font-family:'Fredoka One',cursive;font-size:17px;color:#fff;line-height:1.3}
+.act-desc{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px;line-height:1.5}
+.check-circle{width:32px;height:32px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all .2s;margin-top:4px}
+.check-circle.checked{background:var(--green);border-color:var(--green)}
+.act-actions{display:flex;gap:8px;flex-wrap:wrap}
+.act-btn{padding:8px 14px;border-radius:14px;border:1.5px solid;font-family:'Fredoka One',cursive;font-size:14px;cursor:pointer;transition:transform .15s;display:flex;align-items:center;gap:5px}
+.act-btn:hover{transform:scale(1.05)}
+.act-btn.quiz{background:rgba(124,58,237,.2);border-color:var(--purple);color:var(--purple-light)}
+.act-btn.photo{background:rgba(236,72,153,.15);border-color:var(--pink);color:#f9a8d4}
+.act-btn.check{background:rgba(16,185,129,.2);border-color:var(--green);color:#6ee7b7}
+/* MODALS */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:#1a1040;border:2px solid var(--purple);border-radius:28px;padding:28px 24px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:'Fredoka One',cursive;font-size:24px;color:var(--yellow);margin-bottom:16px;text-align:center}
+.upload-zone{border:3px dashed var(--purple);border-radius:20px;padding:32px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:16px}
+.upload-zone:hover{border-color:var(--yellow);background:rgba(251,191,36,.05)}
+.upload-zone input{display:none}
+.upload-icon{font-size:48px;margin-bottom:12px}
+.upload-text{font-family:'Fredoka One',cursive;font-size:18px;color:var(--purple-light)}
+.upload-sub{font-size:13px;color:rgba(255,255,255,.4);margin-top:6px}
+#photoPreview{width:100%;border-radius:16px;display:none;margin-bottom:16px;border:2px solid var(--green)}
+.modal-close{background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.5);font-size:14px;padding:8px 16px;border-radius:12px;cursor:pointer;margin-top:8px;width:100%;font-family:'Nunito',sans-serif}
+.quiz-q{font-family:'Fredoka One',cursive;font-size:22px;color:#fff;text-align:center;margin-bottom:20px;line-height:1.4}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.quiz-opt{padding:16px 10px;border-radius:18px;border:2.5px solid var(--border);background:var(--card);color:#fff;font-family:'Fredoka One',cursive;font-size:16px;cursor:pointer;text-align:center;transition:all .2s}
+.quiz-opt:hover{border-color:var(--purple);transform:scale(1.03)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.25)}
+.quiz-opt.wrong{border-color:var(--pink);background:rgba(236,72,153,.2)}
+.quiz-result{text-align:center;padding:20px}
+.quiz-result-icon{font-size:64px;margin-bottom:12px}
+.quiz-result-title{font-family:'Fredoka One',cursive;font-size:26px;margin-bottom:8px}
+.quiz-result-sub{font-size:14px;color:rgba(255,255,255,.6)}
+.loading{text-align:center;padding:30px 20px}
+.spinner{width:48px;height:48px;border:4px solid rgba(124,58,237,.2);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'Fredoka One',cursive;font-size:18px;color:var(--purple-light)}
+/* CELEBRATION */
+.celebrate{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);flex-direction:column;text-align:center;padding:30px}
+.celebrate.show{display:flex;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.cel-emoji{font-size:80px;animation:pop .5s ease;margin-bottom:16px}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.cel-title{font-family:'Fredoka One',cursive;font-size:36px;background:linear-gradient(135deg,#fbbf24,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.cel-sub{font-size:16px;color:rgba(255,255,255,.8);margin-bottom:24px}
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 2s ease-in forwards;z-index:201}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.saving{position:fixed;top:12px;right:12px;background:rgba(16,185,129,.9);color:#fff;font-family:'Fredoka One',cursive;font-size:14px;padding:8px 16px;border-radius:20px;z-index:300;display:none;align-items:center;gap:6px}
+.saving.show{display:flex}
+</style>
+</head>
+<body>
+<!-- ═══════════════ SUPABASE CONFIG ═══════════════ -->
+<script>
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+</script>
+<!-- ════════════════════════════════════════════════ -->
+
+<div class="stars"></div>
+<div class="planet p1"></div><div class="planet p2"></div><div class="planet p3"></div>
+<div id="confettiContainer"></div>
+<div class="saving" id="savingIndicator">💾 Saving...</div>
+
+<!-- CELEBRATION -->
+<div class="celebrate" id="celebrationOverlay">
+  <div class="cel-emoji" id="celEmoji">⭐</div>
+  <div class="cel-title" id="celTitle">Amazing!</div>
+  <div class="cel-sub" id="celSub">You completed an activity!</div>
+  <button class="btn btn-purple" style="max-width:220px;font-size:18px;padding:14px" onclick="hideCelebration()">Keep Going! 🚀</button>
+</div>
+
+<!-- PHOTO MODAL -->
+<div class="modal" id="photoModal">
+  <div class="modal-box">
+    <div class="modal-title">📸 Upload Your Work!</div>
+    <img id="photoPreview" alt="preview"/>
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('photoInput').click()">
+      <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="handlePhoto(event)">
+      <div class="upload-icon">📷</div>
+      <div class="upload-text">Tap to take a photo!</div>
+      <div class="upload-sub">or pick from camera roll</div>
+    </div>
+    <button class="btn btn-green btn-sm" id="submitPhotoBtn" style="display:none" onclick="submitPhoto()">✅ Submit Photo!</button>
+    <button class="modal-close" onclick="closePhotoModal()">Not yet, go back</button>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal" id="quizModal">
+  <div class="modal-box">
+    <div class="modal-title" id="quizTitle">🧠 Quiz Time!</div>
+    <div id="quizContent"><div class="loading"><div class="spinner"></div><div class="loading-text">Getting your question ready... 🚀</div></div></div>
+    <button class="modal-close" id="quizCloseBtn" onclick="closeQuizModal()" style="display:none">Close</button>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- ── WELCOME SCREEN ── -->
+<div class="screen active" id="scrWelcome">
+  <div style="padding:40px 20px 20px">
+    <span class="rocket-anim">🚀</span>
+    <div class="big-title">Stellar Summer Academy!</div>
+    <div class="big-sub">Your space adventure awaits!</div>
+  </div>
+
+  <!-- Existing profiles -->
+  <div id="profilePicker" style="display:none">
+    <div class="card">
+      <label class="card-label">👩‍🚀 Pick your astronaut!</label>
+      <div id="profileList"></div>
+      <div class="divider-line">or start new</div>
+      <button class="btn btn-teal btn-sm" onclick="showNewProfile()">✨ New Astronaut</button>
+    </div>
+  </div>
+
+  <!-- New profile form -->
+  <div id="newProfileForm" style="display:none">
+    <div class="card">
+      <label class="card-label" for="nameInput">✨ What's your name, Explorer?</label>
+      <input class="input" type="text" id="nameInput" placeholder="Type your name here..." maxlength="20" autocomplete="off">
+      <button class="btn btn-yellow" onclick="startAdventure()">🚀 Let's Blast Off!</button>
+      <button class="modal-close" id="backToProfilesBtn" onclick="showProfilePicker()" style="display:none;margin-top:8px">← Back to profiles</button>
+    </div>
+  </div>
+
+  <div id="welcomeMsg" style="text-align:center;font-size:14px;margin-top:8px;color:#a78bfa;display:none"></div>
+</div>
+
+<!-- ── HOME SCREEN ── -->
+<div class="screen" id="scrHome">
+  <div style="padding:20px 0 8px">
+    <div class="name-display">👩‍🚀 <span id="homeNameDisplay">Astronaut</span></div>
+    <div class="name-sub">Stellar Summer Academy · Mission 2026</div>
+  </div>
+  <div style="text-align:right;margin-bottom:12px">
+    <button class="btn btn-sm" style="width:auto;background:var(--card);border:2px solid var(--border);color:rgba(255,255,255,.6);font-size:13px;padding:8px 14px;border-radius:14px" onclick="switchAstronaut()">🔄 Switch Astronaut</button>
+  </div>
+  <div class="xp-wrap">
+    <div class="xp-row"><span class="xp-label">⭐ Star Power</span><span class="xp-stars" id="starCount">0 stars</span></div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:6px;text-align:right" id="xpNext">Keep going!</div>
+  </div>
+  <div class="sec-title">🏆 My Galaxy Badges</div>
+  <div class="badges-row" id="badgesRow"></div>
+  <div class="sec-title">📅 My Mission Weeks</div>
+  <div class="grid2" id="weekCards"></div>
+</div>
+
+<!-- ── WEEK SCREEN ── -->
+<div class="screen" id="scrWeek">
+  <button class="back-btn" onclick="goHome()">← Back to Home</button>
+  <div class="day-hdr">
+    <div class="day-title" id="weekTitle">Week 1</div>
+    <div class="day-sub" id="weekSub">Launch Week</div>
+    <div class="day-prog" id="weekProg">0 / 5 days done</div>
+  </div>
+  <div class="sec-title">📆 Pick a Day</div>
+  <div class="grid2" id="dayCards"></div>
+</div>
+
+<!-- ── ACTIVITY SCREEN ── -->
+<div class="screen" id="scrActivity">
+  <button class="back-btn" onclick="goWeek()">← Back to Week</button>
+  <div class="day-hdr">
+    <div class="day-title" id="actDayTitle">Monday</div>
+    <div class="day-sub" id="actWeekLabel">Week 1</div>
+    <div class="day-prog" id="actProg">0 / 4 done</div>
+  </div>
+  <div id="activityList"></div>
+</div>
+
+</div>
+
+<script>
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── AVATAR COLORS per profile ──
+const AVATAR_COLORS = ['#7c3aed','#ec4899','#06b6d4','#10b981','#f97316','#f59e0b'];
+const AVATAR_EMOJIS = ['👩‍🚀','🧑‍🚀','👨‍🚀','🚀','⭐','🌙'];
+
+// ── WEEKS DATA ──
+const WEEKS = [
+  {id:'w1',emoji:'🚀',name:'Launch Week',sub:'June 8–12 · Blast Off!',days:[
+    {id:'w1d1',label:'Mon Jun 8',activities:[
+      {id:'a01',subject:'reading',icon:'📖',name:'Read Clifford!',desc:'Read Clifford the Big Red Dog with a grown-up. What was your favorite part?',type:'checkin'},
+      {id:'a02',subject:'packet',icon:'📝',name:'Packet: Word Search + Blends',desc:'Complete the Summer Word Search and R & L Blends pages!',type:'photo'},
+      {id:'a03',subject:'math',icon:'➕',name:'Roll, Add & Color',desc:'Roll two dice, add them up, and color the answer. Do 10 rounds!',type:'photo'},
+      {id:'a04',subject:'gym',icon:'🤸',name:'Cartwheel Drills',desc:'Practice 10 cartwheels in a row — try to keep your legs straight!',type:'checkin'},
+    ]},
+    {id:'w1d2',label:'Tue Jun 9',activities:[
+      {id:'a05',subject:'reading',icon:'🔤',name:'Sight Word Cards',desc:'Practice: after, again, an, any, ask, as, by, could, every, fly',type:'quiz',quizTopic:'first grade dolch sight words: after, again, an, any, ask, as, by, could, every, fly'},
+      {id:'a06',subject:'packet',icon:'📝',name:'Packet: Camping for Nouns',desc:'Complete the Camping for Nouns and ABC Food Order pages!',type:'photo'},
+      {id:'a07',subject:'math',icon:'🔢',name:'Count to 50 Marching!',desc:'Count numbers 1–50 while marching in place — one step per number!',type:'checkin'},
+      {id:'a08',subject:'outdoor',icon:'🌿',name:'Shape Hunt Outside!',desc:'Find 3 circles, 3 squares, and 3 triangles outside. Photograph them!',type:'photo'},
+    ]},
+    {id:'w1d3',label:'Wed Jun 10',activities:[
+      {id:'a09',subject:'writing',icon:'✏️',name:'Write 10 Sight Words',desc:'Write these neatly: the, and, is, it, in, can, I, to, a, see',type:'photo'},
+      {id:'a10',subject:'packet',icon:'📝',name:'Packet: Time for Vacation!',desc:'Complete the Time for Vacation worksheet from your packet.',type:'photo'},
+      {id:'a11',subject:'math',icon:'🔢',name:'Solve Math Facts!',desc:'Solve: 4+1, 5+3, 7+3. Write the answers!',type:'quiz',quizTopic:'basic addition facts: 4+1, 5+3, 7+3, 2+6, 3+5, 1+8'},
+      {id:'a12',subject:'art',icon:'🎨',name:'Galaxy Sensory Jar ⭐',desc:'Make a galaxy jar! Fill a bottle with water, glitter glue, and purple & silver glitter.',type:'photo'},
+    ]},
+    {id:'w1d4',label:'Thu Jun 11',activities:[
+      {id:'a13',subject:'reading',icon:'🔤',name:'Vowel Sounds Quiz!',desc:'Practice short and long vowel sounds: A E I O U',type:'quiz',quizTopic:'short and long vowel sounds: short a as in cat, long a as in cake, short e, long e, short i, long i, short o, long o, short u, long u'},
+      {id:'a14',subject:'packet',icon:'📝',name:'Packet: Summer Base Ten',desc:'Complete the Summer Base Ten Count and Color page.',type:'photo'},
+      {id:'a15',subject:'gym',icon:'🤸',name:'Wall Handstand!',desc:'Kick up to a handstand against the wall — hold 3 seconds. Do 5 times each side!',type:'checkin'},
+    ]},
+    {id:'w1d5',label:'Fri Jun 12',activities:[
+      {id:'a16',subject:'outdoor',icon:'📚',name:'Library Trip!',desc:'Go to the Pasco Library! Sign up for Summer Reading and pick 2 books.',type:'photo'},
+      {id:'a17',subject:'packet',icon:'📝',name:'Packet: Compound Words',desc:'Complete the Compound Words and Summer Sentences pages.',type:'photo'},
+      {id:'a18',subject:'writing',icon:'✏️',name:'Write Your Name!',desc:'Write your full name 5 times as neatly as you can!',type:'photo'},
+    ]},
+  ]},
+  {id:'w2',emoji:'☿️',name:'Mercury Mission',sub:'June 15–19 · Vowels!',days:[
+    {id:'w2d1',label:'Mon Jun 15',activities:[
+      {id:'b01',subject:'reading',icon:'📖',name:'Read Danny the Dinosaur',desc:'Read Danny and the Dinosaur! What adventure did they go on?',type:'checkin'},
+      {id:'b02',subject:'packet',icon:'📝',name:'Packet: Summer Vowels',desc:'Complete the Summer Vowels and All About Summer pages.',type:'photo'},
+      {id:'b03',subject:'math',icon:'🔢',name:'Count Backwards!',desc:'Count backwards from 20 to 1. Now try from 30! Jump for each number.',type:'checkin'},
+      {id:'b04',subject:'gym',icon:'🤸',name:'Cartwheel on a Line',desc:'Put tape on the floor and do 10 cartwheels — both hands must touch the line!',type:'checkin'},
+    ]},
+    {id:'w2d2',label:'Tue Jun 16',activities:[
+      {id:'b05',subject:'reading',icon:'🔤',name:'Stretch Words!',desc:'Stretch these words like a rubber band: chat, flip, stop, plant',type:'quiz',quizTopic:'phonemic awareness: how many sounds in these words? chat has 3, flip has 4, stop has 4, plant has 5'},
+      {id:'b06',subject:'packet',icon:'📝',name:'Packet: Long Vowel A',desc:'Complete the Long Vowel Sounds (Long a) and Camping for Verbs pages.',type:'photo'},
+      {id:'b07',subject:'writing',icon:'✏️',name:'Write 3 Summer Sentences',desc:'Write 3 sentences about summer! Remember capitals and periods.',type:'photo'},
+      {id:'b08',subject:'art',icon:'🎨',name:'Make a Telescope! 🔭',desc:'Decorate toilet paper rolls with stars and tape them together for a space telescope!',type:'photo'},
+    ]},
+    {id:'w2d3',label:'Wed Jun 17',activities:[
+      {id:'b09',subject:'reading',icon:'🔤',name:'Long A Words Quiz!',desc:'Practice: cake, rain, play, day, name, game, tail, wait',type:'quiz',quizTopic:'long a vowel sound words: cake, rain, play, day, name, game, tail, wait, grape, chain'},
+      {id:'b10',subject:'packet',icon:'📝',name:'Packet: Place Value',desc:'Complete the Place Value Roll and Write page.',type:'photo'},
+      {id:'b11',subject:'math',icon:'📏',name:'Step Counter!',desc:'Count how many steps from your bedroom to the kitchen!',type:'checkin'},
+      {id:'b12',subject:'outdoor',icon:'🌿',name:'3D Shape Hunt!',desc:'Find 3 different 3D shapes in your home — sphere, cube, cylinder!',type:'photo'},
+    ]},
+    {id:'w2d4',label:'Thu Jun 18',activities:[
+      {id:'b13',subject:'packet',icon:'📝',name:'Packet: More and Less',desc:'Complete the Compound Words and More and Less pages.',type:'photo'},
+      {id:'b14',subject:'math',icon:'🔢',name:'Crabby Numbers',desc:'Complete the Counting Backwards and Crabby Numbers pages.',type:'photo'},
+      {id:'b15',subject:'gym',icon:'🤸',name:'Handstand Hold 3 sec!',desc:'Handstand against the wall — hold for 3 seconds! Try 5 times each side.',type:'checkin'},
+    ]},
+    {id:'w2d5',label:'Fri Jun 19',activities:[
+      {id:'b16',subject:'outdoor',icon:'🌿',name:'Park Shape Hunt!',desc:'Go to the park and find circles, triangles, and rectangles in nature!',type:'photo'},
+      {id:'b17',subject:'reading',icon:'📖',name:'Read to Your Stuffies!',desc:'Read a book OUT LOUD to your stuffed animals. They love it! 🧸',type:'photo'},
+      {id:'b18',subject:'packet',icon:'📝',name:'Packet: ABC Order',desc:'Complete the ABC Order for Summer and Camping for Adjectives pages.',type:'photo'},
+    ]},
+  ]},
+  {id:'w3',emoji:'🔴',name:'Venus Voyage',sub:'June 22–26 · Parts of Speech',days:[
+    {id:'w3d1',label:'Mon Jun 22',activities:[
+      {id:'c01',subject:'reading',icon:'📖',name:'Read Put Me in the Zoo',desc:'Read Put Me in the Zoo! How many spots does the animal make?',type:'checkin'},
+      {id:'c02',subject:'packet',icon:'📝',name:'Packet: Summer Time Learning',desc:'Complete the Summer Time Learning and Roll Add and Color pages.',type:'photo'},
+      {id:'c03',subject:'math',icon:'🎲',name:'Roll, Add & Color!',desc:'Roll 2 dice and add them! Color the number. Do 10 rounds.',type:'photo'},
+      {id:'c04',subject:'gym',icon:'🤸',name:'Straight-Leg Cartwheels',desc:'10 cartwheels — point your toes the whole way!',type:'checkin'},
+    ]},
+    {id:'w3d2',label:'Tue Jun 23',activities:[
+      {id:'c05',subject:'reading',icon:'📖',name:'Word Collector Game!',desc:'Find 3 brand new words today. Write them and guess what they mean!',type:'photo'},
+      {id:'c06',subject:'packet',icon:'📝',name:'Packet: Building Sentences',desc:'Complete Summer Texting Codes and Building Summer Sentences pages.',type:'photo'},
+      {id:'c07',subject:'writing',icon:'✏️',name:'Write About an Animal!',desc:'Write 3 sentences about your favorite animal. Use describing words!',type:'photo'},
+      {id:'c08',subject:'art',icon:'🎨',name:'Paper Plate Ocean Animal 🐠',desc:'Make a fish or jellyfish from a paper plate! Use tissue paper for scales.',type:'photo'},
+    ]},
+    {id:'w3d3',label:'Wed Jun 24',activities:[
+      {id:'c09',subject:'reading',icon:'🔤',name:'Long E Words Quiz!',desc:'Practice: see, tree, eat, read, meet, sleep, feet, green',type:'quiz',quizTopic:'long e vowel sound words: see, tree, eat, read, meet, sleep, feet, green, beach, queen'},
+      {id:'c10',subject:'packet',icon:'📝',name:'Packet: Verbs & Adjectives',desc:'Complete the Camp Out (Verbs and Adjectives) and Fact Families pages.',type:'photo'},
+      {id:'c11',subject:'math',icon:'💰',name:'Count On with Coins!',desc:'Practice pennies (1¢), nickels (5¢), dimes (10¢). How much is 3 dimes?',type:'quiz',quizTopic:'counting coins: penny is 1 cent, nickel is 5 cents, dime is 10 cents, quarter is 25 cents'},
+      {id:'c12',subject:'outdoor',icon:'🌿',name:'Cylinder Hunt!',desc:'Find 3 things shaped like cylinders at home. Take a photo!',type:'photo'},
+    ]},
+    {id:'w3d4',label:'Thu Jun 25',activities:[
+      {id:'c13',subject:'packet',icon:'📝',name:'Packet: Fact Families + Coins',desc:'Complete the Count On (Coins) and Fact Families pages.',type:'photo'},
+      {id:'c14',subject:'math',icon:'➕',name:'Addition Quiz!',desc:'Solve: 2+9, 10+1, 4+7. Now write their subtraction facts too!',type:'quiz',quizTopic:'addition facts and subtraction: 2+9=11, 10+1=11, 4+7=11'},
+      {id:'c15',subject:'gym',icon:'🤸',name:'Square Hip Handstand',desc:'Handstand at wall — keep hips square! 5 times each side.',type:'checkin'},
+    ]},
+    {id:'w3d5',label:'Fri Jun 26',activities:[
+      {id:'c16',subject:'outdoor',icon:'📚',name:'Library Summer Reading!',desc:'Go to the library for Summer Reading Program. Pick 2 new books!',type:'photo'},
+      {id:'c17',subject:'packet',icon:'📝',name:"Packet: Action Words",desc:"Complete the Action Words and Let's Sell Lemonade pages.",type:'photo'},
+      {id:'c18',subject:'writing',icon:'✏️',name:'What Do You Want to Be?',desc:'Write about what you want to be when you grow up! Draw a picture too!',type:'photo'},
+    ]},
+  ]},
+  {id:'w4',emoji:'🌍',name:'Earth Orbit',sub:'June 29 – July 2',days:[
+    {id:'w4d1',label:'Mon Jun 29',activities:[
+      {id:'d01',subject:'reading',icon:'📖',name:'Read The Grouchy Ladybug',desc:'What time does each thing happen on each page?',type:'checkin'},
+      {id:'d02',subject:'packet',icon:'📝',name:'Packet: Commas + Silly Sisters',desc:'Complete the Working with Commas and Silly Sisters pages.',type:'photo'},
+      {id:'d03',subject:'math',icon:'🎲',name:'Make a Math Sentence',desc:'Complete the Make a Math Sentence page from your packet.',type:'photo'},
+      {id:'d04',subject:'gym',icon:'🤸',name:'Cartwheel Record!',desc:'Do as many cartwheels in a row as you can! Write your record.',type:'photo'},
+    ]},
+    {id:'w4d2',label:'Tue Jul 1',activities:[
+      {id:'d05',subject:'reading',icon:'📖',name:"Read Rooster's Off to See the World",desc:'Count how many animals join and leave!',type:'checkin'},
+      {id:'d06',subject:'packet',icon:'📝',name:'Packet: Plural Nouns + Money',desc:'Complete the Plural and Singular Nouns and Money Patterns pages.',type:'photo'},
+      {id:'d07',subject:'art',icon:'🎨',name:'Camping Diorama Box ⛺',desc:'Use a shoebox to make a camping scene — tent, campfire, trees!',type:'photo'},
+    ]},
+    {id:'w4d3',label:'Wed Jul 2',activities:[
+      {id:'d08',subject:'reading',icon:'🔤',name:'Long I Words Quiz!',desc:'Practice: kite, ride, time, find, night, slide, bike, shine',type:'quiz',quizTopic:'long i vowel sound words: kite, ride, time, find, night, slide, bike, shine, mice, tie'},
+      {id:'d09',subject:'packet',icon:'📝',name:'Packet: Spin & Write',desc:'Complete the Spin and Write a Sentence and Popsicle Math pages.',type:'photo'},
+      {id:'d10',subject:'math',icon:'🔢',name:'Count by 2s Quiz!',desc:'Count by 2s all the way to 20: 2, 4, 6, 8...',type:'quiz',quizTopic:'skip counting by 2s from 0 to 20'},
+      {id:'d11',subject:'gym',icon:'🤸',name:'Freestanding Handstand!',desc:'Try a handstand with no wall — have a grown-up spot you!',type:'checkin'},
+    ]},
+  ]},
+  {id:'w5',emoji:'🪐',name:'Jupiter Jump',sub:'July 6–11 · Long Vowels',days:[
+    {id:'w5d1',label:'Mon Jul 6',activities:[
+      {id:'e01',subject:'reading',icon:'📖',name:"Read Give Me Half!",desc:'Learn about fractions! What does one half mean?',type:'quiz',quizTopic:'fractions for first grade: what is one half (1/2), what is one fourth (1/4), splitting things equally'},
+      {id:'e02',subject:'packet',icon:'📝',name:'Packet: Contractions + Long O',desc:'Complete the Contractions and Long O Sounds pages.',type:'photo'},
+      {id:'e03',subject:'math',icon:'🏠',name:'Place Value Quiz!',desc:'What are the tens and ones in: 23, 47, 81?',type:'quiz',quizTopic:'place value: tens and ones digits in two-digit numbers like 23 has 2 tens and 3 ones'},
+      {id:'e04',subject:'gym',icon:'🤸',name:'Toe-Pointing Cartwheels',desc:'10 cartwheels — POINT those toes the whole way!',type:'checkin'},
+    ]},
+    {id:'w5d2',label:'Tue Jul 7',activities:[
+      {id:'e05',subject:'reading',icon:'🔤',name:'Phonics Stretch Game',desc:'Slowly say every sound: chunk, sprint, splash, blend',type:'checkin'},
+      {id:'e06',subject:'packet',icon:'📝',name:'Packet: Fix-It-Up Sentences',desc:'Fix the sentences — add capitals and periods!',type:'photo'},
+      {id:'e07',subject:'outdoor',icon:'🌿',name:'Nature Walk & Leaf Hunt',desc:'Collect 3 different leaf shapes. Bring home and trace them!',type:'photo'},
+      {id:'e08',subject:'art',icon:'🎨',name:'Cardboard Tube Animals 🦒',desc:'Make 2 animals from toilet paper rolls — paint and add features!',type:'photo'},
+    ]},
+    {id:'w5d3',label:'Wed Jul 8',activities:[
+      {id:'e09',subject:'packet',icon:'📝',name:'Packet: Sandcastle How-To',desc:'Read the steps and complete the how-to sequencing page!',type:'photo'},
+      {id:'e10',subject:'math',icon:'🔢',name:'Count to 100!',desc:'Count all the way from 1 to 100! Try to go faster each time.',type:'checkin'},
+      {id:'e11',subject:'writing',icon:'✏️',name:'My Summer Story!',desc:'Write a paragraph about your favorite summer memory! At least 4 sentences.',type:'photo'},
+      {id:'e12',subject:'gym',icon:'🤸',name:'Wall Handstand 5 sec!',desc:'Hold a handstand at the wall for 5 whole seconds! Try 5 times.',type:'checkin'},
+    ]},
+    {id:'w5d4',label:'Thu Jul 10',activities:[
+      {id:'e13',subject:'reading',icon:'📖',name:'Fiction Book — Predict!',desc:'Before each page, PREDICT what happens next!',type:'checkin'},
+      {id:'e14',subject:'packet',icon:'📝',name:'Packet: Long U Sounds',desc:'Complete the Long Vowel Sounds (Long U) page. Think: cube, mule, flute!',type:'photo'},
+      {id:'e15',subject:'writing',icon:'✏️',name:'Sort Nouns Verbs Adjectives!',desc:'Complete the Nouns, Verbs and Adjectives sorting page.',type:'photo'},
+    ]},
+    {id:'w5d5',label:'Fri Jul 11',activities:[
+      {id:'e16',subject:'outdoor',icon:'🌿',name:'Starkey Wilderness Park!',desc:'Visit Starkey Wilderness Park — free! How many animals can you spot?',type:'photo'},
+      {id:'e17',subject:'packet',icon:'📝',name:'Packet: ABC Order + Number Fun',desc:'Complete Summer ABC Order and Number Fun pages.',type:'photo'},
+    ]},
+  ]},
+  {id:'w6',emoji:'💫',name:'Saturn Rings',sub:'July 13–18 · Coins & Clocks',days:[
+    {id:'w6d1',label:'Mon Jul 14',activities:[
+      {id:'f01',subject:'reading',icon:'📖',name:'Read Monster Money!',desc:'Learn about coins! A dime is worth 10 cents.',type:'quiz',quizTopic:'coin values: penny 1 cent, nickel 5 cents, dime 10 cents, quarter 25 cents'},
+      {id:'f02',subject:'packet',icon:'📝',name:'Packet: Facts or Opinions',desc:'Complete the Summertime Facts or Opinions page.',type:'photo'},
+      {id:'f03',subject:'math',icon:'⏰',name:'Telling Time Quiz!',desc:'Tell time to the hour and half hour on a clock!',type:'quiz',quizTopic:'telling time to the hour and half hour on an analog clock'},
+      {id:'f04',subject:'gym',icon:'🤸',name:'8 Cartwheels in a Row!',desc:'8 cartwheels without stopping on the chalk line — go!',type:'checkin'},
+    ]},
+    {id:'w6d2',label:'Tue Jul 15',activities:[
+      {id:'f05',subject:'reading',icon:'🔤',name:'Sight Words Round 2!',desc:'Practice: from, give, going, had, has, her, him, his, how, just, know, let',type:'quiz',quizTopic:'dolch first grade sight words: from, give, going, had, has, her, him, his, how, just, know, let, live, may'},
+      {id:'f06',subject:'packet',icon:'📝',name:'Packet: Story Sequencing',desc:'Complete the Summer Story Sequencing and Parts of Speech pages.',type:'photo'},
+      {id:'f07',subject:'art',icon:'🎨',name:'Spinning Weather Wheel 🌤',desc:'Make a weather wheel from 2 paper plates! Label sunny, rainy, cloudy, windy.',type:'photo'},
+      {id:'f08',subject:'outdoor',icon:'🌿',name:'Find 16 of Something!',desc:'Find 16 of something outside! Group as 10 + 6.',type:'photo'},
+    ]},
+    {id:'w6d3',label:'Wed Jul 16',activities:[
+      {id:'f09',subject:'reading',icon:'📖',name:'Nonfiction Deep Dive',desc:'Look at headings, captions, bold words — they all give clues!',type:'checkin'},
+      {id:'f10',subject:'packet',icon:'📝',name:'Packet: Fractions for Summer',desc:'Complete Campout Contractions and Fractions for Summer pages.',type:'photo'},
+      {id:'f11',subject:'math',icon:'💰',name:'Mixed Coins Quiz!',desc:'Count: 2 dimes + 3 pennies = ? Count: 1 nickel + 2 pennies = ?',type:'quiz',quizTopic:'counting mixed coins: 2 dimes and 3 pennies equals 23 cents'},
+      {id:'f12',subject:'gym',icon:'🤸',name:'Freestanding Handstand!',desc:'Try a side handstand with a spotter. Can you hold 2 seconds?',type:'checkin'},
+    ]},
+    {id:'w6d4',label:'Thu Jul 17',activities:[
+      {id:'f13',subject:'reading',icon:'📖',name:'Know Your Info!',desc:'Practice saying your full name, address, phone number, and birthday!',type:'checkin'},
+      {id:'f14',subject:'packet',icon:'📝',name:'Packet: ABC Order + Multiples of 5',desc:'Complete Summer ABC Order and Multiples of Five pages.',type:'photo'},
+      {id:'f15',subject:'writing',icon:'✏️',name:'Popsicles or Ice Cream?',desc:'Write an opinion! Which do you prefer and WHY? Give 3 reasons!',type:'photo'},
+    ]},
+    {id:'w6d5',label:'Fri Jul 18',activities:[
+      {id:'f16',subject:'outdoor',icon:'📚',name:'Library: Animal Books!',desc:'Pick 2 animal books from your reading list!',type:'photo'},
+      {id:'f17',subject:'packet',icon:'📝',name:'Packet: Proper & Common Nouns',desc:'Cut and glue the Ice Cream Nouns worksheet!',type:'photo'},
+      {id:'f18',subject:'math',icon:'💰',name:'Coin Sort & Count',desc:'Sort your coins, count each group, find the total!',type:'photo'},
+    ]},
+  ]},
+  {id:'w7',emoji:'🌀',name:'Uranus Flyby',sub:'July 20–25 · Double Digits',days:[
+    {id:'w7d1',label:'Mon Jul 21',activities:[
+      {id:'g01',subject:'reading',icon:'📖',name:'Read I Wonder',desc:'What does the author wonder? What do YOU wonder?',type:'checkin'},
+      {id:'g02',subject:'packet',icon:'📝',name:'Packet: Months of the Year',desc:'Can you say all 12 months in order?',type:'quiz',quizTopic:'months of the year: January, February, March, April, May, June, July, August, September, October, November, December'},
+      {id:'g03',subject:'math',icon:'🔢',name:'Count by 5s to 100!',desc:'5, 10, 15... all the way to 100! Clap on each one.',type:'checkin'},
+      {id:'g04',subject:'gym',icon:'🤸',name:'One-Hand Release Drill',desc:'Start a cartwheel and release one hand in the middle. 5 tries each side!',type:'checkin'},
+    ]},
+    {id:'w7d2',label:'Tue Jul 22',activities:[
+      {id:'g05',subject:'reading',icon:'🔤',name:'Verb Tenses Quiz!',desc:'"I run" is present. "I ran" is past. "I will run" is future!',type:'quiz',quizTopic:'verb tenses: present tense I run, past tense I ran, future tense I will run'},
+      {id:'g06',subject:'packet',icon:'📝',name:'Packet: Verb Tenses + Ten More/Less',desc:'Complete Verb Tenses and Ten More and Ten Less pages.',type:'photo'},
+      {id:'g07',subject:'art',icon:'🎨',name:'Tin Can Wind Chime 🎵',desc:'Decorate clean tin cans and hang from a stick with string!',type:'photo'},
+    ]},
+    {id:'w7d3',label:'Wed Jul 23',activities:[
+      {id:'g08',subject:'reading',icon:'🔤',name:'Sight Word Sort!',desc:'Sort your sight word cards by pattern. Which words look alike?',type:'checkin'},
+      {id:'g09',subject:'packet',icon:'📝',name:'Packet: Line Up + Coins Spinner',desc:'Complete the Summer Line Up and Summer Spinners pages.',type:'photo'},
+      {id:'g10',subject:'math',icon:'➕',name:'Make 10 Quiz!',desc:'How many ways can you make 10? 0+10, 1+9, 2+8...',type:'quiz',quizTopic:'making ten: all number pairs that add up to 10 — 0+10, 1+9, 2+8, 3+7, 4+6, 5+5'},
+      {id:'g11',subject:'gym',icon:'🤸',name:'Handstand Hold 3 sec!',desc:'Freestanding side handstand — hold for 3 seconds! Try 3 attempts.',type:'checkin'},
+    ]},
+    {id:'w7d4',label:'Thu Jul 24',activities:[
+      {id:'g12',subject:'reading',icon:'📖',name:'Nonfiction: Topic + Details',desc:'Name the TOPIC. Find 2 details about it!',type:'photo'},
+      {id:'g13',subject:'packet',icon:'📝',name:'Packet: Number Words + Bar Graph',desc:'Complete Number Words and Bar Graphing Ice Cream pages.',type:'photo'},
+      {id:'g14',subject:'writing',icon:'✏️',name:'Dogerific Drawings!',desc:'Draw a dog and write a paragraph about it!',type:'photo'},
+    ]},
+    {id:'w7d5',label:'Fri Jul 25',activities:[
+      {id:'g15',subject:'outdoor',icon:'🏖️',name:'Beach or Splash Pad Day!',desc:'Caladesi Island, Honeymoon Island, or a local splash pad!',type:'photo'},
+      {id:'g16',subject:'packet',icon:'📝',name:'Packet: Double Digit Addition',desc:'Complete Double Digit Addition pages!',type:'photo'},
+    ]},
+  ]},
+  {id:'w8',emoji:'👩‍🚀',name:'Final Countdown',sub:'Aug 3–12 · Almost 1st Grade!',days:[
+    {id:'w8d1',label:'Mon Aug 3',activities:[
+      {id:'h01',subject:'reading',icon:'📖',name:'Read Madeline!',desc:'What brave thing have YOU done this summer?',type:'checkin'},
+      {id:'h02',subject:'math',icon:'🔢',name:'Count by 10s Quiz!',desc:'Count by 10s from 10 to 100. Now try BACKWARD from 100!',type:'quiz',quizTopic:'counting by 10s forward and backward: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100'},
+      {id:'h03',subject:'writing',icon:'✏️',name:"Excited for 1st Grade!",desc:'Write about what you are MOST excited for in 1st grade!',type:'photo'},
+      {id:'h04',subject:'gym',icon:'🤸',name:'3 Cartwheels in a Row!',desc:'3 perfect cartwheels without stopping. Video it if you can!',type:'photo'},
+    ]},
+    {id:'w8d2',label:'Tue Aug 4',activities:[
+      {id:'h05',subject:'reading',icon:'🔤',name:'Final Sight Words!',desc:'Practice: round, some, stop, take, thank, them, then, think, walk, were, when',type:'quiz',quizTopic:'dolch sight words: round, some, stop, take, thank, them, then, think, walk, were, when'},
+      {id:'h06',subject:'math',icon:'🔢',name:'Adding 10 Quiz!',desc:'Solve: 10+3, 10+6, 10+2, 10+8. What pattern do you notice?',type:'quiz',quizTopic:'adding 10 to single digits: 10+3=13, 10+6=16, 10+2=12, 10+8=18'},
+      {id:'h07',subject:'art',icon:'🎨',name:'Paper Bag Puppet Show! 🎭',desc:'Make 2 puppets and retell a summer book story!',type:'photo'},
+    ]},
+    {id:'w8d3',label:'Wed Aug 5',activities:[
+      {id:'h08',subject:'reading',icon:'📖',name:'Read I Am Enough',desc:'What makes YOU special and amazing?',type:'photo'},
+      {id:'h09',subject:'math',icon:'🔢',name:'Count On 10 More!',desc:'Start at 12, count 10 more. Start at 34, count 10 more!',type:'quiz',quizTopic:'counting on 10 more from a given number: 12+10=22, 34+10=44'},
+      {id:'h10',subject:'writing',icon:'✏️',name:'Sight Words Speed Run!',desc:'Write your sight words as FAST as you can — time yourself!',type:'photo'},
+      {id:'h11',subject:'gym',icon:'🤸',name:'Best Handstand Ever!',desc:'Freestanding handstand — 3 seconds! Video your best attempt!',type:'photo'},
+    ]},
+    {id:'w8d4',label:'Thu Aug 6',activities:[
+      {id:'h12',subject:'outdoor',icon:'🌿',name:'Weather Journal',desc:'Observe the sky. Draw it and write 2 sentences about the weather!',type:'photo'},
+      {id:'h13',subject:'math',icon:'🦀',name:'Subtraction Word Problem!',desc:'I found 8 seashells. I lost 5. How many do I have left?',type:'quiz',quizTopic:'subtraction word problems: 8-5, 7-3, 10-4, 9-2'},
+      {id:'h14',subject:'writing',icon:'✏️',name:'Letter to My New Teacher!',desc:'Write a letter telling your 1st grade teacher 3 things about you!',type:'photo'},
+    ]},
+    {id:'w8d5',label:'Fri Aug 7',activities:[
+      {id:'h15',subject:'outdoor',icon:'🎉',name:'Celebration Park Day! 🎉',desc:'YOU ARE ALMOST DONE! Go celebrate an AMAZING summer!',type:'photo'},
+      {id:'h16',subject:'reading',icon:'📖',name:'Read By Yourself!',desc:'Pick a book and read it ALL by yourself! You are SO ready! 🌟',type:'checkin'},
+      {id:'h17',subject:'math',icon:'🔢',name:'Before & After Quiz!',desc:'What comes after 23_, 38_, 59_? Before _14, _27, _62?',type:'quiz',quizTopic:'what number comes before and after: after 23 is 24, before 14 is 13'},
+    ]},
+    {id:'w8d6',label:'Mon Aug 10',activities:[
+      {id:'h18',subject:'reading',icon:'📖',name:'Re-Read a Favorite!',desc:'Re-read your favorite summer book — celebrate how far you have come! 🚀',type:'checkin'},
+      {id:'h19',subject:'math',icon:'🔢',name:'Final Math Quiz!',desc:'Solve: 3+4, 2+5, 10-4, 8-2!',type:'quiz',quizTopic:'mixed addition and subtraction: 3+4, 2+5, 10-4, 8-2, 6+3, 9-5'},
+      {id:'h20',subject:'writing',icon:'✏️',name:'My Summer Memory',desc:'Draw and write about your FAVORITE memory from this summer!',type:'photo'},
+      {id:'h21',subject:'gym',icon:'🤸',name:'FINAL SHOWCASE! 🌟',desc:'Perform 3 cartwheels AND your best handstand for your whole family!',type:'photo'},
+    ]},
+    {id:'w8d7',label:'Tue Aug 11',activities:[
+      {id:'h22',subject:'reading',icon:'🔤',name:'Sight Word Speed Run!',desc:'Go through ALL sight word cards as fast as possible!',type:'checkin'},
+      {id:'h23',subject:'math',icon:'🔢',name:'Count to 120!',desc:'Count from 1 ALL the way to 120 — the highest 1st grade number!',type:'checkin'},
+      {id:'h24',subject:'writing',icon:'✏️',name:'My Summer Awards! 🏆',desc:'Write a list of EVERYTHING you achieved this summer!',type:'photo'},
+      {id:'h25',subject:'art',icon:'🎨',name:'School Supply Organizer!',desc:'Make a pencil holder from toilet rolls — decorate with space designs!',type:'photo'},
+    ]},
+    {id:'w8d8',label:'Wed Aug 12 — REST DAY!',activities:[
+      {id:'h26',subject:'reading',icon:'📖',name:'Calming Bedtime Book',desc:'Read one gentle book tonight. Tomorrow is the BIG DAY! 😴',type:'checkin'},
+      {id:'h27',subject:'outdoor',icon:'🎒',name:'Pack Your Backpack!',desc:'Lay out your outfit. Pack your backpack. You are SO ready! 🚀',type:'photo'},
+    ]},
+  ]},
+];
+
+const BADGES = [
+  {id:'b_launch',emoji:'🚀',name:'Launchpad',unlockStars:15},
+  {id:'b_mercury',emoji:'☿️',name:'Mercury',unlockStars:50},
+  {id:'b_nebula',emoji:'🔴',name:'Nebula',unlockStars:100},
+  {id:'b_jupiter',emoji:'🪐',name:'Jupiter',unlockStars:175},
+  {id:'b_saturn',emoji:'💫',name:'Saturn',unlockStars:250},
+  {id:'b_uranus',emoji:'🌀',name:'Uranus',unlockStars:325},
+  {id:'b_cartwheel',emoji:'🤸',name:'Cartwheel Star',unlockStars:400},
+  {id:'b_astronaut',emoji:'👩‍🚀',name:'ASTRONAUT!',unlockStars:500},
+];
+
+// ── STATE ──
+let STATE = {name:'',completed:{},earnedBadges:[],stars:0};
+let PROFILES = [];
+let curWeekIdx=0, curDayIdx=0;
+let curPhotoActId=null, curQuizActId=null, photoDataUrl=null;
+
+// ── SUPABASE HELPERS ──
+function profileKey(name){ return name.toLowerCase().trim().replace(/\s+/g,'_'); }
+
+async function saveState(){
+  showSaving();
+  try {
+    await sb.from('progress').upsert({
+      id: profileKey(STATE.name),
+      student_name: STATE.name,
+      completed: STATE.completed,
+      earned_badges: STATE.earnedBadges,
+      stars: STATE.stars,
+      updated_at: new Date().toISOString()
+    });
+  } catch(e){ console.error('Save error',e); }
+  hideSaving();
+}
+
+async function loadStateForName(name){
+  try {
+    const {data} = await sb.from('progress').select('*').eq('id',profileKey(name)).single();
+    if(data){
+      STATE.name = data.student_name;
+      STATE.completed = data.completed||{};
+      STATE.earnedBadges = data.earned_badges||[];
+      STATE.stars = data.stars||0;
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+async function loadAllProfiles(){
+  try {
+    const {data} = await sb.from('progress').select('id,student_name,stars');
+    PROFILES = data||[];
+  } catch(e){ PROFILES=[]; }
+}
+
+function showSaving(){ document.getElementById('savingIndicator').classList.add('show'); }
+function hideSaving(){ setTimeout(()=>document.getElementById('savingIndicator').classList.remove('show'),800); }
+
+// ── SCREENS ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── WELCOME / PROFILE FLOW ──
+async function initWelcome(){
+  await loadAllProfiles();
+  if(PROFILES.length>0){
+    renderProfilePicker();
+    document.getElementById('profilePicker').style.display='block';
+    document.getElementById('newProfileForm').style.display='none';
+  } else {
+    document.getElementById('profilePicker').style.display='none';
+    document.getElementById('newProfileForm').style.display='block';
+  }
+}
+
+function renderProfilePicker(){
+  const colors=['btn-purple','btn-pink','btn-teal','btn-green','btn-orange','btn-yellow'];
+  const emojis=['👩‍🚀','🧑‍🚀','🌟','🚀','💫','⭐'];
+  document.getElementById('profileList').innerHTML = PROFILES.map((p,i)=>`
+    <button class="profile-btn" onclick="loginAs('${p.student_name}')">
+      <div class="profile-avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]}">${emojis[i%emojis.length]}</div>
+      <div class="profile-info">
+        <div class="profile-name">${p.student_name}</div>
+        <div class="profile-stars">⭐ ${p.stars||0} stars earned</div>
+      </div>
+    </button>`).join('');
+}
+
+function showNewProfile(){
+  document.getElementById('profilePicker').style.display='none';
+  document.getElementById('newProfileForm').style.display='block';
+  document.getElementById('backToProfilesBtn').style.display='block';
+  document.getElementById('nameInput').focus();
+}
+
+function showProfilePicker(){
+  document.getElementById('newProfileForm').style.display='none';
+  document.getElementById('profilePicker').style.display='block';
+}
+
+async function loginAs(name){
+  showMsg('Loading your stars... ✨');
+  STATE.name=name;
+  await loadStateForName(name);
+  showHome();
+}
+
+async function startAdventure(){
+  const name=document.getElementById('nameInput').value.trim();
+  if(!name){ document.getElementById('nameInput').focus(); return; }
+  STATE.name=name;
+  // Try loading existing, if not found create fresh
+  await loadStateForName(name);
+  STATE.name=name; // ensure name is set
+  await saveState();
+  showHome();
+}
+
+function switchAstronaut(){
+  STATE={name:'',completed:{},earnedBadges:[],stars:0};
+  initWelcome();
+  showScreen('scrWelcome');
+}
+
+function showMsg(msg){ const el=document.getElementById('welcomeMsg'); el.style.display='block'; el.textContent=msg; }
+
+// ── HOME ──
+function showHome(){
+  document.getElementById('homeNameDisplay').textContent=STATE.name;
+  updateXP(); renderBadges(); renderWeeks();
+  showScreen('scrHome');
+}
+function goHome(){ showHome(); }
+
+function updateXP(){
+  const s=STATE.stars||0;
+  const pct=Math.min(s/500*100,100);
+  document.getElementById('starCount').textContent=s+' ⭐';
+  document.getElementById('xpFill').style.width=pct+'%';
+  const next=BADGES.find(b=>b.unlockStars>s);
+  document.getElementById('xpNext').textContent=next?`${next.emoji} Next badge at ${next.unlockStars} stars`:'🌟 All badges earned!';
+}
+
+function renderBadges(){
+  document.getElementById('badgesRow').innerHTML=BADGES.map(b=>{
+    const earned=(STATE.earnedBadges||[]).includes(b.id);
+    return `<div class="badge-chip ${earned?'earned':'locked'}">
+      <span class="badge-icon">${b.emoji}</span>
+      <div class="badge-name">${b.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderWeeks(){
+  document.getElementById('weekCards').innerHTML=WEEKS.map((w,i)=>{
+    const total=w.days.reduce((s,d)=>s+d.activities.length,0);
+    const done=w.days.reduce((s,d)=>s+d.activities.filter(a=>STATE.completed[a.id]).length,0);
+    const pct=Math.round(done/total*100);
+    return `<div class="wcard ${done===total?'done':''}" onclick="openWeek(${i})">
+      ${done===total?'<span class="wcard-check">✅</span>':''}
+      <span class="wcard-emoji">${w.emoji}</span>
+      <div class="wcard-name">${w.name}</div>
+      <div class="wcard-sub">${done}/${total} · ${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ── WEEK VIEW ──
+function openWeek(idx){
+  curWeekIdx=idx;
+  const w=WEEKS[idx];
+  document.getElementById('weekTitle').textContent=w.emoji+' '+w.name;
+  document.getElementById('weekSub').textContent=w.sub;
+  const done=w.days.filter(d=>d.activities.every(a=>STATE.completed[a.id])).length;
+  document.getElementById('weekProg').textContent=done+' / '+w.days.length+' days done';
+  document.getElementById('dayCards').innerHTML=w.days.map((d,i)=>{
+    const complete=d.activities.every(a=>STATE.completed[a.id]);
+    const dc=d.activities.filter(a=>STATE.completed[a.id]).length;
+    return `<div class="wcard ${complete?'done':''}" onclick="openDay(${i})">
+      ${complete?'<span class="wcard-check">✅</span>':''}
+      <span class="wcard-emoji">${complete?'🌟':'📅'}</span>
+      <div class="wcard-name">${d.label}</div>
+      <div class="wcard-sub">${dc}/${d.activities.length} activities</div>
+    </div>`;
+  }).join('');
+  showScreen('scrWeek');
+}
+function goWeek(){ openWeek(curWeekIdx); }
+
+// ── ACTIVITY VIEW ──
+const SUB_COLORS={reading:'#a78bfa',math:'#60a5fa',writing:'#6ee7b7',art:'#fb923c',gym:'#f9a8d4',outdoor:'#34d399',packet:'#fbbf24'};
+
+function openDay(idx){
+  curDayIdx=idx;
+  const w=WEEKS[curWeekIdx],d=w.days[idx];
+  document.getElementById('actDayTitle').textContent=d.label;
+  document.getElementById('actWeekLabel').textContent=w.emoji+' '+w.name;
+  renderActivities(d);
+  showScreen('scrActivity');
+}
+
+function renderActivities(day){
+  const done=day.activities.filter(a=>STATE.completed[a.id]).length;
+  document.getElementById('actProg').textContent=done+' / '+day.activities.length+' activities done';
+  document.getElementById('activityList').innerHTML=day.activities.map(a=>{
+    const isDone=!!STATE.completed[a.id];
+    const color=SUB_COLORS[a.subject]||'#fff';
+    let actions='';
+    if(!isDone){
+      if(a.type==='quiz') actions+=`<button class="act-btn quiz" onclick="openQuiz('${a.id}')">🧠 Take Quiz</button>`;
+      if(a.type==='photo') actions+=`<button class="act-btn photo" onclick="openPhotoUpload('${a.id}')">📸 Upload Photo</button>`;
+      actions+=`<button class="act-btn check" onclick="markDone('${a.id}','${a.type}')">✅ I Did It!</button>`;
+    } else {
+      actions=`<span style="font-size:13px;color:var(--green);font-weight:700">✅ Done! +3 ⭐</span>`;
+    }
+    return `<div class="act-card ${isDone?'done':''}" id="card-${a.id}">
+      <div class="act-top">
+        <div class="act-icon">${a.icon}</div>
+        <div class="act-info">
+          <div class="act-subject" style="color:${color}">${a.subject.toUpperCase()}</div>
+          <div class="act-name">${a.name}</div>
+          <div class="act-desc">${a.desc}</div>
+        </div>
+        <div class="check-circle ${isDone?'checked':''}" onclick="markDone('${a.id}','${a.type}')">${isDone?'✓':''}</div>
+      </div>
+      <div class="act-actions">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+async function markDone(actId,type){
+  if(STATE.completed[actId]) return;
+  STATE.completed[actId]={type,timestamp:Date.now()};
+  STATE.stars=(STATE.stars||0)+3;
+  checkBadges();
+  renderActivities(WEEKS[curWeekIdx].days[curDayIdx]);
+  updateXP(); renderBadges();
+  showCelebration(type);
+  await saveState();
+}
+
+function checkBadges(){
+  const s=STATE.stars||0;
+  BADGES.forEach(b=>{
+    if(s>=b.unlockStars&&!(STATE.earnedBadges||[]).includes(b.id)){
+      STATE.earnedBadges=[...(STATE.earnedBadges||[]),b.id];
+    }
+  });
+}
+
+// ── PHOTO ──
+function openPhotoUpload(id){
+  curPhotoActId=id; photoDataUrl=null;
+  document.getElementById('photoPreview').style.display='none';
+  document.getElementById('submitPhotoBtn').style.display='none';
+  document.getElementById('uploadZone').style.display='block';
+  document.getElementById('photoModal').classList.add('open');
+}
+function closePhotoModal(){ document.getElementById('photoModal').classList.remove('open'); document.getElementById('photoInput').value=''; }
+function handlePhoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    photoDataUrl=ev.target.result;
+    const p=document.getElementById('photoPreview');
+    p.src=photoDataUrl; p.style.display='block';
+    document.getElementById('submitPhotoBtn').style.display='block';
+    document.getElementById('uploadZone').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+async function submitPhoto(){
+  if(!photoDataUrl||!curPhotoActId) return;
+  const btn=document.getElementById('submitPhotoBtn');
+  btn.textContent='⏳ Uploading...'; btn.disabled=true;
+  try {
+    const filename=`${profileKey(STATE.name)}_${curPhotoActId}_${Date.now()}.jpg`;
+    const blob=await (await fetch(photoDataUrl)).blob();
+    const {data:uploadData,error}=await sb.storage.from('work-photos').upload(filename,blob,{contentType:'image/jpeg',upsert:true});
+    if(error) throw error;
+    const {data:urlData}=sb.storage.from('work-photos').getPublicUrl(filename);
+    await sb.from('photos').insert({activity_id:curPhotoActId,student_name:STATE.name,photo_url:urlData.publicUrl});
+    STATE.completed[curPhotoActId]={type:'photo',timestamp:Date.now(),photoUrl:urlData.publicUrl};
+    STATE.stars=(STATE.stars||0)+3;
+    checkBadges();
+    await saveState();
+    closePhotoModal();
+    renderActivities(WEEKS[curWeekIdx].days[curDayIdx]);
+    updateXP(); renderBadges();
+    showCelebration('photo');
+  } catch(err){
+    console.error(err);
+    // fallback: mark done without photo URL
+    STATE.completed[curPhotoActId]={type:'photo',timestamp:Date.now()};
+    STATE.stars=(STATE.stars||0)+3;
+    checkBadges();
+    await saveState();
+    closePhotoModal();
+    renderActivities(WEEKS[curWeekIdx].days[curDayIdx]);
+    updateXP(); renderBadges();
+    showCelebration('photo');
+  }
+  btn.textContent='✅ Submit Photo!'; btn.disabled=false;
+}
+
+// ── QUIZ ──
+function findActivity(id){ for(const w of WEEKS) for(const d of w.days) for(const a of d.activities) if(a.id===id) return a; }
+async function openQuiz(id){
+  curQuizActId=id;
+  const act=findActivity(id);
+  document.getElementById('quizTitle').textContent='🧠 '+act.name;
+  document.getElementById('quizContent').innerHTML='<div class="loading"><div class="spinner"></div><div class="loading-text">Getting your question ready... 🚀</div></div>';
+  document.getElementById('quizCloseBtn').style.display='none';
+  document.getElementById('quizModal').classList.add('open');
+  try { const q=await generateQuestion(act.quizTopic); renderQuestion(q); }
+  catch(e){ renderFallback(); }
+}
+async function generateQuestion(topic){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,
+      messages:[{role:'user',content:`You are a fun encouraging teacher for a 6-year-old girl entering 1st grade. Generate ONE multiple choice question about: "${topic}".
+
+Return ONLY valid JSON, no markdown:
+{"question":"[fun question with 1-2 emojis, simple words]","options":["[correct]","[wrong]","[wrong]","[wrong]"],"correct":0,"cheer":"[5-8 word celebration with emojis]","hint":"[gentle 1-sentence hint]"}`}]})
+  });
+  const data=await res.json();
+  const parsed=JSON.parse(data.content[0].text.trim());
+  const correct=parsed.options[0];
+  parsed.options=parsed.options.sort(()=>Math.random()-.5);
+  parsed.correctIdx=parsed.options.indexOf(correct);
+  return parsed;
+}
+function renderQuestion(q){
+  document.getElementById('quizContent').innerHTML=`
+    <div class="quiz-q">${q.question}</div>
+    <div class="quiz-opts">${q.options.map((opt,i)=>`<div class="quiz-opt" onclick="checkAnswer(${i},${q.correctIdx},'${esc(q.cheer)}','${esc(q.hint)}')">${opt}</div>`).join('')}</div>`;
+}
+function renderFallback(){
+  document.getElementById('quizContent').innerHTML=`
+    <div class="quiz-q">Did you try your absolute best today? 💪</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="checkAnswer(0,0,'Amazing! That is all we ask! 🌟','Go back and give it another try!')">Yes, I did my best! 💪</div>
+      <div class="quiz-opt" onclick="checkAnswer(1,0,'Amazing! That is all we ask! 🌟','Go back and give it another try!')">I need to try again</div>
+    </div>`;
+}
+function checkAnswer(chosen,correctIdx,cheer,hint){
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.style.pointerEvents='none');
+  document.querySelectorAll('.quiz-opt')[correctIdx].classList.add('correct');
+  if(chosen===correctIdx){
+    setTimeout(()=>{
+      document.getElementById('quizContent').innerHTML=`<div class="quiz-result"><div class="quiz-result-icon">🌟</div><div class="quiz-result-title" style="color:var(--yellow)">You got it!</div><div class="quiz-result-sub">${cheer}</div></div>`;
+      document.getElementById('quizCloseBtn').style.display='block';
+      markDone(curQuizActId,'quiz');
+    },700);
+  } else {
+    document.querySelectorAll('.quiz-opt')[chosen].classList.add('wrong');
+    setTimeout(()=>{
+      document.getElementById('quizContent').innerHTML=`<div class="quiz-result"><div class="quiz-result-icon">💜</div><div class="quiz-result-title" style="color:var(--purple-light)">Almost there!</div><div class="quiz-result-sub">${hint}</div><button class="btn btn-purple btn-sm" style="margin-top:16px" onclick="openQuiz('${curQuizActId}')">Try Again! 🔄</button></div>`;
+      document.getElementById('quizCloseBtn').style.display='block';
+    },700);
+  }
+}
+function closeQuizModal(){ document.getElementById('quizModal').classList.remove('open'); curQuizActId=null; }
+function esc(s){ return (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+// ── CELEBRATION ──
+const CEL={photo:{emoji:'📸',title:'Photo Uploaded!',sub:'Your grown-up can see your amazing work! +3 ⭐'},quiz:{emoji:'🧠',title:'Quiz Master!',sub:'You answered the question! +3 ⭐'},gym:{emoji:'🤸',title:'Gymnastics Star!',sub:'You are getting stronger every day! +3 ⭐'},checkin:{emoji:'⭐',title:'Activity Done!',sub:'Great job checking that off! +3 ⭐'}};
+function showCelebration(type){
+  const m=CEL[type]||CEL.checkin;
+  document.getElementById('celEmoji').textContent=m.emoji;
+  document.getElementById('celTitle').textContent=m.title;
+  document.getElementById('celSub').textContent=m.sub;
+  document.getElementById('celebrationOverlay').classList.add('show');
+  confetti();
+}
+function hideCelebration(){ document.getElementById('celebrationOverlay').classList.remove('show'); }
+function confetti(){
+  const colors=['#7c3aed','#ec4899','#fbbf24','#06b6d4','#10b981','#f97316'];
+  const c=document.getElementById('confettiContainer');
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[~~(Math.random()*6)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-delay:${Math.random()*.8}s;animation-duration:${1.5+Math.random()}s`;
+    c.appendChild(p);
+    setTimeout(()=>p.remove(),2500);
+  }
+}
+
+// ── INIT ──
+window.addEventListener('load', ()=>{ initWelcome(); showScreen('scrWelcome'); });
+</script>
+</body>
+</html>
